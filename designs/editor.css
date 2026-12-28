@@ -36,7 +36,13 @@
 /* While notes change hands, the other buttons would only be in the way. */
 #ed-bar.hands .ed-tools > button, #ed-bar.hands .ed-page > button:not([data-ed=hands]) { display: none; }
 #ed-bar.hands .ed-page { display: flex; margin-left: 0; }
-#ed-bar.hands .ed-page::after { content: "Blue-green: right hand. Red: left hand."; }
+#ed-bar.hands .ed-page { align-items: center; gap: 6px 18px; }
+.ed-legend { display: none; }
+#ed-bar.hands .ed-legend { display: block; }
+.ed-legend b::before { content: "● "; }
+.ed-legend b { margin-right: 12px; }
+.ed-legend .ed-right { color: var(--sing); }
+.ed-legend .ed-left { color: var(--red); }
 .editing .desk { padding-bottom: 260px; }
 
 /* ---- on the score ---- */
@@ -127,14 +133,17 @@
 
 @media (max-width: 899px) {
   .editing .desk { padding-bottom: 420px; }
+  .editing .mn { scroll-margin-bottom: 330px; }
 }
 @media (max-width: 640px) {
   #ed-bar { padding: 8px 12px; }
   .ed-top { flex-wrap: wrap; }
-  .ed-hint { order: 1; flex: 1 1 60%; font-size: 20px; }
+  .ed-hint { order: 1; flex: 1 1 0; min-width: calc(100% - 100px); font-size: 20px; }
   .ed-top > .main { order: 2; }
-  .ed-last { order: 3; flex: 1; }
-  .ed-state { order: 4; }
+  .ed-last { order: 3; }
+  .ed-state { order: 4; margin-left: auto; }
+  .ed-state.failed { margin-left: 0; }
+  .ed-top button { flex: none; }
   #ed-bar button { padding: 0 10px; font-size: 15px; }
   #ed-bar .ed-more { display: block; }
   .ed-page { display: none; margin-left: 0; }

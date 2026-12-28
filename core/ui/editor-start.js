@@ -66,6 +66,7 @@
       status.textContent = '';
       error.textContent = reason.message || 'This file could not be read.';
       error.hidden = false;
+      $('details', body).open = true; // what to do with a PDF or a MIDI file
       $('.ed-drop', body).classList.remove('busy');
       $('input[type=file]', body).focus();
     } finally {

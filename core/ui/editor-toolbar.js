@@ -12,7 +12,7 @@
     copy: () => Editor.openCopy(),
     paste: () => Editor.openPaste(),
     export: () => Editor.openExport(),
-    more: () => toggleMore(),
+    more: () => setMore(!bar.classList.contains('open')),
     undo: () => undoAndStay(),
     retry: () => Editor.retry(),
     done: () => Editor.stop(),
@@ -34,6 +34,7 @@
     + button('more', 'More', 'ed-more')
     + '<div class="ed-page">'
     + button('hands', 'Fix hands')
+    + '<p class="ed-legend"><b class="ed-right">Right hand</b> <b class="ed-left">Left hand</b></p>'
     + button('details', 'Page details')
     + button('copy', 'Copy for AI')
     + button('paste', 'Paste a page')
@@ -50,8 +51,12 @@
     bar.innerHTML = HTML;
     bar.addEventListener('click', event => {
       const pressed = event.target.closest('[data-ed]');
-      if (pressed) ACTIONS[pressed.dataset.ed]();
+      if (!pressed) return;
+      const action = pressed.dataset.ed;
+      if (action !== 'more') setMore(false);
+      ACTIONS[action]();
     });
+    setMore(false);
     placeToolbar();
     drawToolbar();
     bar.focus({ preventScroll: true });
@@ -75,8 +80,8 @@
   }
 
   /* On a phone the buttons for the whole page stay closed until they are needed. */
-  function toggleMore() {
-    const isOpen = bar.classList.toggle('open');
+  function setMore(isOpen) {
+    bar.classList.toggle('open', isOpen);
     $('[data-ed=more]', bar).setAttribute('aria-expanded', isOpen);
   }
 
@@ -113,10 +118,9 @@
     $('.ed-state', bar).classList.toggle('failed', !!session.problem && !session.saving);
     $('[data-ed=undo]', bar).hidden = !session.undo;
     $('[data-ed=retry]', bar).hidden = !session.problem || !!session.saving;
-    $('[data-ed=more]', bar).setAttribute('aria-expanded', bar.classList.contains('open'));
     const hands = $('[data-ed=hands]', bar);
     hands.setAttribute('aria-pressed', session.hands);
-    setText(hands, session.hands ? 'Hands are right' : 'Fix hands');
+    setText(hands, session.hands ? 'Stop fixing hands' : 'Fix hands');
     bar.classList.toggle('hands', session.hands);
   }
 
