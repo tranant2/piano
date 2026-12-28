@@ -199,7 +199,7 @@
 [data-bar=hide] .dock {
   left: auto;
   right: max(14px, env(safe-area-inset-right));
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: calc(14px + var(--toolbar, 0px) + env(safe-area-inset-bottom));
 }
 
 [data-bar=hide] .mini {
@@ -260,8 +260,8 @@
   position: sticky;
   top: 0;
   align-self: start;
-  height: 100vh;
-  height: 100dvh;
+  height: calc(100vh - var(--toolbar, 0px));
+  height: calc(100dvh - var(--toolbar, 0px));
 }
 
 [data-bar=side] .player {

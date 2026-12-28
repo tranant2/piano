@@ -188,7 +188,6 @@
     on('song', draw);
     on('view', draw);
     on('view', drawView);
-    on('bar', drawView);
     draw();
     drawView();
   }
@@ -227,36 +226,49 @@
     else $('.go', dock).focus({ preventScroll: true });
   }
 
-  /* How many pixels at the bottom of the window the bar hides from this score.
-     It is measured, because the bar grows on small screens and the round buttons often stand beside the score. */
-  function coveredBy(dock, score) {
+  /* How many pixels at the bottom of the window are hidden from this score, by the bar or by the editor's toolbar.
+     It is measured, because both grow on small screens, and the round buttons often stand beside the score. */
+  function covered(score) {
     const scoreBox = score.getBoundingClientRect();
-    const boxes = [...dock.querySelectorAll('.player,.player .at,.mini')]
+    const boxes = [...document.querySelectorAll('.dock .player,.dock .player .at,.dock .mini,#ed-bar')]
       .map(el => el.getBoundingClientRect())
       .filter(box => box.width && box.height && box.right > scoreBox.left && box.left < scoreBox.right);
-    if (!boxes.length || barPlace() == 'side') return 0;
-    return innerHeight - Math.min(...boxes.map(box => box.top));
+    return boxes.length ? innerHeight - Math.min(...boxes.map(box => box.top)) : 0;
   }
 
-  /* The play bar in every place. hold(change) runs a change of the layout and keeps the place in the score.
-     Returns a function that says how much of a score is covered. */
-  function dock(el, root, hold) {
+  /* The editor's toolbar stands at the bottom by itself when the bar is not there.
+     Its height goes to the style sheet, so that the round buttons and the side bar end above it. */
+  function makeRoomForToolbar(root) {
+    const observer = new ResizeObserver(() => {
+      const toolbar = $('#ed-bar.alone');
+      root.style.setProperty('--toolbar', `${toolbar ? toolbar.offsetHeight : 0}px`);
+    });
+    const watch = () => {
+      observer.disconnect();
+      observer.observe($('#ed-bar') || root);
+    };
+    // The editor opens and moves its toolbar right after the event.
+    on('view', () => requestAnimationFrame(watch));
+  }
+
+  /* The play bar in every place. Returns
+     layout() puts the bar where View wants it; covered(score) says how much of a score is hidden below. */
+  function dock(el, root) {
     el.innerHTML = '<div class="pl"></div><div class="mini-box"></div>';
     miniButtons($('.mini-box', el));
-    const place = () => {
-      root.dataset.bar = barPlace();
-    };
-    place();
-    player($('.pl', el), root);
-    const move = () => {
+    const layout = () => {
+      const place = barPlace();
+      if (root.dataset.bar == place) return;
       const hadFocus = el.contains(document.activeElement);
-      hold(place);
+      root.dataset.bar = place;
       focusAfterMove(el, hadFocus);
     };
-    on('bar', move);
+    layout();
+    player($('.pl', el), root);
+    makeRoomForToolbar(root);
     // an assignment, so that only the page shown now listens
-    narrowScreen.onchange = () => Core.emit('bar');
-    return score => coveredBy(el, score);
+    narrowScreen.onchange = () => Core.emit('view');
+    return { layout, covered };
   }
 
   Object.assign(UI, { dock });

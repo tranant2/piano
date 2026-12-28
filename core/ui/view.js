@@ -95,11 +95,10 @@
     return byName(PLACES, place) ? place : 'bottom';
   }
 
-  /* Emits its own event, because the page does not need to be drawn again. */
   function setBar(place) {
     if (!byName(PLACES, place) || place == bar()) return;
     Core.pref('bar', place);
-    Core.emit('bar');
+    Core.emit('view');
   }
 
   window.View = {

@@ -163,6 +163,7 @@
 
   /* section: 'habits' or 'skills' unfolds that part and goes there */
   function open(section) {
+    UI.stopEditing();
     if (!isShown) songScroll = scrollY;
     wanted = 'home';
     Core.stop();

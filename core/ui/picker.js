@@ -60,6 +60,10 @@
 
   const makePage = () => editor().start();
 
+  const stopEditing = () => {
+    if (editor()) editor().stop();
+  };
+
   async function editPage(id) {
     if (!Core.song || Core.song.id != id) await Core.open(id);
     editor().edit(id);
@@ -159,5 +163,5 @@
     draw();
   }
 
-  Object.assign(UI, { top, learn, canEdit, makePage, editPage, hasEditor: () => !!editor() });
+  Object.assign(UI, { top, learn, canEdit, makePage, editPage, stopEditing, hasEditor: () => !!editor() });
 })();

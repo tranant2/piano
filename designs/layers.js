@@ -150,18 +150,7 @@
 
     /* ---- drawing, and keeping the place ---- */
 
-    /* Runs a change of the page. The music the person looks at stays where it is. */
-    const hold = change => {
-      if (!Core.song || Home.isOpen()) {
-        change();
-        return;
-      }
-      const place = pages.place();
-      change();
-      pages.restore(place);
-    };
-
-    const covered = UI.dock(dock, root, hold);
+    const { layout, covered } = UI.dock(dock, root);
     const pages = UI.parted(root, paper, { fill, after: showBars, covered, extra: layerButtons });
     const markChosen = UI.wire(root);
 
@@ -174,14 +163,16 @@
       markChosen();
     };
 
+    /* Draws the page again. The music the person looks at stays where it is. */
     UI.refresh = () => {
-      if (!Core.song) return;
       // a hidden page cannot be measured: draw it when Home closes
-      if (Home.isOpen()) {
+      if (!Core.song || Home.isOpen()) {
+        layout();
         isOld = true;
         return;
       }
       const place = pages.place();
+      layout();
       drawPage(place);
       pages.restore(place);
     };
@@ -208,7 +199,9 @@
       const key = layer || wanted;
       lifted = { ...lifted, [key]: wanted || !lifted[key] ? 1 : 0 };
       Core.pref('layers2', lifted);
-      hold(drawLayers);
+      const place = pages.place();
+      drawLayers();
+      pages.restore(place);
     };
 
     /* go to a drill of the open song */
