@@ -1,0 +1,4 @@
+/* small outline of each classical piece for the lists */
+const fs=require('fs');global.window={};const src=fs.readFileSync('app/core/core.js','utf8');const a=src.indexOf('function effort()'),b=src.indexOf('async function tone');
+const out={};for(const f of fs.readdirSync('app/core/scores')){const id=f.slice(0,-3);window.SCORES={};eval(fs.readFileSync('app/core/scores/'+f,'utf8'));const d=window.SCORES[id];const P={geo:d.bars,notes:d.notes,all:[0,d.len]};const e=new Function('P',src.slice(a,b)+';return effort()')(P);const n=28;out[id]=Array.from({length:n},(_,i)=>{const q=e.slice(Math.floor(i*e.length/n),Math.max(Math.floor(i*e.length/n)+1,Math.floor((i+1)*e.length/n)));return Math.round(q.reduce((s,x)=>s+x.v,0)/q.length*100)})}
+fs.writeFileSync('app/core/profiles.js','window.PROFILES='+JSON.stringify(out)+';');console.log(Object.keys(out).length)

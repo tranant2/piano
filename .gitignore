@@ -1,0 +1,12 @@
+# Scores and songs you bought or downloaded. They are not yours to publish, so Git never picks them up.
+/music/
+/scores/
+*.pdf
+*.mid
+*.midi
+previous.html
+# clutter
+_to_delete/
+older/
+.DS_Store
+__pycache__/

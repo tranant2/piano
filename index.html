@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Piano">
+<title>The road to Howl's</title>
+<meta name="claude:search" content="A piano practice app on one page, that looks like a score marked by a teacher in pencil. Choose a classical piece, read a teacher's notes on what to watch for, and hear any hard bars slowly while the notes light up. Works offline.">
+<link rel="stylesheet" href="core/fonts.css"><link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="designs/pencil.css"><link rel="stylesheet" href="designs/lines.css"><link rel="stylesheet" href="designs/layers.css" data-d="layers">
+</head><body><nav id="switch" aria-label="Design"></nav><div id="app"></div>
+<!-- Your own music. These files are only on your Mac; the app also works without them. -->
+<script src="music/howl.js"></script><script src="music/medley.js"></script><script src="music/songs.js"></script><script src="music/cuts.js"></script>
+<!-- Shared backend -->
+<script src="core/notes.js"></script><script src="core/story.js"></script><script src="core/theory.js"></script><script src="core/technique.js"></script><script src="core/words.js"></script><script src="core/where.js"></script><script src="music/notes.js"></script><script src="music/where.js"></script><script src="core/sounds.js"></script><script src="core/profiles.js"></script><script src="core/core.js"></script><script src="core/parts.js"></script>
+<!-- The design. With two or more design files here, a switch appears at the top. -->
+<script src="designs/layers.js"></script>
+<script>
+{const sw=document.getElementById('switch'),app=document.getElementById('app');
+const show=id=>{const d=DESIGNS.find(x=>x.id==id)||DESIGNS[0];Core.stop();Core.off();app.innerHTML='';document.querySelectorAll('link[data-d]').forEach(l=>l.disabled=!l.dataset.d.split(' ').includes(d.id));document.body.dataset.design=d.id;Core.pref('design',d.id);sw.hidden=DESIGNS.length<2;sw.innerHTML='<span>Design</span>'+DESIGNS.map(x=>`<button data-d="${x.id}" aria-pressed="${x==d}">${x.name}</button>`).join('');scrollTo(0,0);
+Core.on('error',m=>{const e=document.createElement('p');e.id='err';e.setAttribute('role','alert');e.textContent=m;document.getElementById('err')?.remove();app.append(e)});/* a fresh box each time, so buttons of the last design stop listening */const box=document.createElement('div');app.append(box);d.mount(box)};
+sw.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.d)};
+const first=Core.all().some(x=>x.id==Core.last&&!x.user)?Core.last:'waltzam';show(Core.pref('design'));Core.open(first);Core.loadUser()}
+</script></body></html>

@@ -1,0 +1,30 @@
+THE ROAD TO HOWL'S: WHERE THINGS ARE
+
+OPEN IT
+On this Mac:     double-click "Open Piano Road Map.command".
+On your iPad:    double-click "Share with iPad.command" and type the address it shows into Safari.
+                 The iPad must be on the same Wi-Fi, and the window on the Mac must stay open.
+Without either:  open index.html in a browser. It works with no server and no internet.
+
+CHANGE IT
+designs/   The page: layers.js + layers.css.
+           pencil.css and lines.css are its paper, handwriting and map.
+core/      Shared by every design.
+           notes.js      the teacher's notes (plain words, safe to edit)
+           story.js      history, style, singing and rubato (safe to edit)
+                         rub.start: 1 shows rubato on the Start page, 0 hides it
+           theory.js     chord names and theory tips (safe to edit)
+           technique.js  the drills, and the stage of every song (safe to edit)
+           words.js      the dictionary of foreign words (safe to edit)
+           where.js      where the words stand in the scores (made by a script)
+           core.js       songs, sound, score, drills, saved choices
+           parts.js      play bar, song menu, notes, word cards, the map of parts
+           scores/       the classical scores
+music/     Your own songs, with notes.js in the same shape. Never goes to GitHub.
+scores/    Pictures of the scores you bought. Never goes to GitHub.
+tools/     The scripts that made the app's files from PDF, LilyPond and MIDI files.
+           The app does not need them.
+serve.py   The small web server.
+
+To try another design: copy layers.js and layers.css under a new name, change the id and name
+at the top of the .js file, and add both to index.html. A switch then appears by itself.
