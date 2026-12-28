@@ -35,7 +35,10 @@ Events: `opening song score options region play tick note drill list check error
 Own songs:
 - `Core.store.all()`, `Core.store.put(id, record)`, `Core.store.remove(id)` return promises and reject when saving fails. Database `piano`, store `pdf`, keys `song:` + id. These names must not change, or people lose their songs.
 - `Core.newId()` gives a new id: `own_` + letters and digits. Old ids are `own_` + a file name with any characters, and still work.
-- `Core.addSong(record)` stores, adds to the list, emits `list`, and resolves with the id. `Core.updateSong(id, record)` stores a changed record. `Core.userSong(id)` gives the record.
+- `Core.addSong(record)` stores, adds to the list, emits `list`, and resolves with the id. When saving fails it does not reject: it emits `error` with a sentence for the person, and the song works until a reload.
+- `Core.updateSong(id, record)` stores a changed record, emits `list`, and **rejects** when saving fails. The caller must tell the person.
+- `Core.userSong(id)` gives the record.
+- A song gets bars and notes only when `NOTES[id]` exists before `Core.open(id)`. So every own song with `geo` is registered first, with an empty page if need be.
 
 ## Song record
 
@@ -71,7 +74,7 @@ As an object:
 ```js
 {
   key: 'A minor', beat: '3 beats', ai: false,
-  parts: [[1, 'Main tune'], [17, 'Second tune']],       // first bar and name. The first part starts at bar 1; ends are worked out
+  parts: [[1, 'Main tune'], [17, 'Second tune']],       // first bar and name. The first part always starts at bar 1; ends are worked out. No parts: one part, 'Whole piece'
   before: [['Reach', 'Text']],
   spots: [{b: [3, 4], h: 'R', t: 'Title', w: 'What goes wrong', d: 'What to do'}],
   sing: [[1, 4, 'Text']],
@@ -106,9 +109,12 @@ A single bar is `spot 7 R`. Hands are `R`, `L` or `B`. Skills are the keys of `S
 | `toText(page)` | Page object to text |
 | `fromText(text, lastBar)` | `{page, errors: [{line, message}]}`. Line counts from 1 |
 | `forAI(id)` | The text to paste into an AI: instructions, format, skills, and the notes in compact form. Works for every piece with bars |
+| `clean(data)` | A copy of song data from a file, checked field by field, with only safe SVG in `pagesvg` and `defs`. Rejects what is not song data |
 | `export(id)` | Downloads `Title.pianopage.json`: `{pianopage: 1, song: record}` |
 
-`register` fills what the app expects: `NOTES[id] = {key, beat, start: 60, heart: '', form, before, spots, sound: '', pedal: '', steps: [], ready}`, `STORY[id] = {sing, rub: {how: '', marks: [], start: 0}}` and `TECH[id] = drills`. Blocks without content are not drawn, and `UI.about` returns nothing when there is no `hist`.
+`register` fills what the app expects: `NOTES[id] = {key, beat, start: 60, heart: '', form, before, spots, sound: '', pedal: '', steps: [], ready}`, `STORY[id] = {sing, rub: {how: '', marks: [], start: 0}}` and `TECH[id] = drills`. `form` always has at least one part, or the music cannot be reached. Blocks without content are not drawn, and `UI.about` returns nothing when there is no `hist`.
+
+Files from other people may hold scripts. The importer and `Pages.clean` share one safe list: `Core.cleanSvg(markup)` in `core/app/musicxml.js` takes SVG markup and returns it with only known-safe elements and attributes.
 
 `Editor.start()` opens the screen to make a page. `Editor.edit(id)` turns on editing for an own song. `Home.open()`, `Settings.open()`.
 

@@ -3,8 +3,14 @@
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Piano">
 <title>The road to Howl's</title>
 <meta name="claude:search" content="A piano practice app on one page, that looks like a score marked by a teacher in pencil. Choose a classical piece, read a teacher's notes on what to watch for, and hear any hard bars slowly while the notes light up. Works offline.">
-<link rel="stylesheet" href="core/fonts.css"><link rel="stylesheet" href="core/base.css">
-<link rel="stylesheet" href="designs/pencil.css"><link rel="stylesheet" href="designs/lines.css"><link rel="stylesheet" href="designs/layers.css" data-d="layers">
+<!-- The dark look is set before anything is drawn, so the page does not flash white. core/ui/theme.js does the rest. -->
+<script>
+{let theme;
+try{theme=JSON.parse(localStorage.getItem('howl')).pref.theme}catch(e){}
+document.documentElement.dataset.theme=theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+</script>
+<link rel="stylesheet" href="core/fonts.css"><link rel="stylesheet" href="core/theme.css"><link rel="stylesheet" href="core/base.css">
+<link rel="stylesheet" href="designs/pencil.css"><link rel="stylesheet" href="designs/lines.css"><link rel="stylesheet" href="designs/layers.css" data-d="layers"><link rel="stylesheet" href="designs/view.css"><link rel="stylesheet" href="designs/editor.css">
 </head><body><nav id="switch" aria-label="Design"></nav><div id="app"></div>
 <!-- Your own music. These files are only on your Mac; the app also works without them. -->
 <script src="music/howl.js"></script><script src="music/medley.js"></script><script src="music/songs.js"></script><script src="music/cuts.js"></script>
@@ -22,8 +28,13 @@
 <script src="core/app/player.js"></script>
 <script src="core/app/drills.js"></script>
 <script src="core/app/analysis.js"></script>
+<script src="core/app/musicxml.js"></script>
+<script src="core/app/page-text.js"></script>
+<script src="core/app/pages.js"></script>
 <!-- Pieces of the page -->
 <script src="core/ui/ui.js"></script>
+<script src="core/ui/theme.js"></script>
+<script src="core/ui/view.js"></script>
 <script src="core/ui/player-bar.js"></script>
 <script src="core/ui/picker.js"></script>
 <script src="core/ui/notes.js"></script>
@@ -32,6 +43,9 @@
 <script src="core/ui/words.js"></script>
 <script src="core/ui/technique.js"></script>
 <script src="core/ui/parts-map.js"></script>
+<script src="core/ui/home.js"></script>
+<script src="core/ui/settings.js"></script>
+<script src="core/ui/editor.js"></script>
 <!-- The design. With two or more design files here, a switch appears at the top. -->
 <script src="designs/layers.js"></script>
 <script>
@@ -39,5 +53,9 @@
 const show=id=>{const d=DESIGNS.find(x=>x.id==id)||DESIGNS[0];Core.stop();Core.off();app.innerHTML='';document.querySelectorAll('link[data-d]').forEach(l=>l.disabled=!l.dataset.d.split(' ').includes(d.id));document.body.dataset.design=d.id;Core.pref('design',d.id);sw.hidden=DESIGNS.length<2;sw.innerHTML='<span>Design</span>'+DESIGNS.map(x=>`<button data-d="${x.id}" aria-pressed="${x==d}">${x.name}</button>`).join('');scrollTo(0,0);
 Core.on('error',m=>{const e=document.createElement('p');e.id='err';e.setAttribute('role','alert');e.textContent=m;document.getElementById('err')?.remove();app.append(e)});/* a fresh box each time, so buttons of the last design stop listening */const box=document.createElement('div');app.append(box);d.mount(box)};
 sw.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.d)};
-const first=Core.all().some(x=>x.id==Core.last&&!x.user)?Core.last:'waltzam';show(Core.pref('design'));Core.open(first);Core.loadUser()}
+/* own songs and their pages first, so the last song can be one of them */
+const start=async()=>{show(Core.pref('design'));await Core.loadUser();window.Pages?.registerAll();
+if(!Core.last&&window.Home)Home.open();else Core.open(Core.all().some(x=>x.id==Core.last)?Core.last:'waltzam')};
+start();
+}
 </script></body></html>
