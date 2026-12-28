@@ -515,6 +515,18 @@
     [...root.getElementsByTagName(name)].forEach(element => element.remove());
   });
 
+  /* Some programs write the same tempo mark several times in one place. One is enough on the page. */
+  function removeRepeatedTempos(measure) {
+    let seen = new Set();
+    [...measure.children].forEach(element => {
+      if (element.localName === 'note') seen = new Set();
+      if (element.localName !== 'direction' || !element.getElementsByTagName('metronome').length) return;
+      const mark = element.textContent.replace(/\s+/g, ' ');
+      if (seen.has(mark)) element.remove();
+      seen.add(mark);
+    });
+  }
+
   /* Changes the document so that Verovio draws what the app needs. */
   function prepareForDrawing(xml, sorted) {
     const root = xml.documentElement;
@@ -532,6 +544,7 @@
         /* the app counts a pickup bar as bar 1, so the printed numbers must do so too */
         measure.setAttribute('number', i + 1);
         measure.removeAttribute('implicit');
+        removeRepeatedTempos(measure);
       });
     });
     sorted.forEach((note, i) => note.element.setAttribute('id', 'note-' + i));

@@ -107,14 +107,6 @@ header h1 {
   text-align: right;
 }
 
-.heart {
-  font: clamp(25px, 2.9vw, 34px)/1.2 "Patrick Hand", cursive;
-  color: var(--red);
-  text-align: center;
-  margin: 20px auto 26px;
-  max-width: 32em;
-}
-
 @media (max-width: 899px) {
   header {
     grid-template-columns: 1fr;
@@ -130,9 +122,6 @@ header h1 {
     text-align: left;
   }
 
-  .heart {
-    text-align: left;
-  }
 }
 
 
@@ -402,45 +391,6 @@ header h1 {
 .src {
   font-size: 14px;
   margin-top: 14px;
-}
-
-.habits {
-  margin-top: 34px;
-  border-top: 1px solid var(--line-fold);
-}
-
-.habits summary {
-  padding: 13px 0;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.habits>div {
-  columns: 3 290px;
-  column-gap: 34px;
-  padding-top: 10px;
-}
-
-.habits p {
-  font-size: 15px;
-  line-height: 1.5;
-  break-inside: avoid;
-  margin-bottom: 16px;
-}
-
-.habits b {
-  display: block;
-  font: 22px/1.2 "Patrick Hand", cursive;
-}
-
-.habits small {
-  display: block;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.habits a {
-  color: var(--pencil);
 }
 
 .about {

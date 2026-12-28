@@ -42,6 +42,12 @@ window.clearTimeout = id => { waiting.delete(id); realClear(id); };
 window.__resetClock = () => { now = 0; window.__hits.length = 0; };
 """
 
+# Somebody who has used the app before, in the mode that shows everything. Otherwise the home page opens.
+RETURNING_VISITOR = """
+if (!localStorage.getItem('howl')) localStorage.setItem('howl', JSON.stringify(
+  {last: 'waltzam', song: {}, test: {}, pref: {theme: 'light', view: {mode: 'advanced'}}}));
+"""
+
 RECORD = """
 async id => {
   const opened = new Promise(r => { const off = Core.on('song', () => { off(); r(); }); });
@@ -99,6 +105,7 @@ def run(shots=None):
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.add_init_script(FAKE_AUDIO)
+        page.add_init_script(RETURNING_VISITOR)
         page.goto('file://' + ROOT + '/index.html')
         page.wait_for_function('window.Core && Core.song')
         ids = page.evaluate("Core.all().filter(x => !x.user && (!%s || x.tab == 'c')).map(x => x.id)" % ('true' if '--public' in sys.argv else 'false'))

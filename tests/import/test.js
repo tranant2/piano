@@ -184,6 +184,13 @@
     equal([data.meta.bpm, data.meta.unit], [120, 'eighth']);
   });
 
+  test('import: the same tempo mark written three times is drawn once', async () => {
+    const mark = '<direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>90</per-minute></metronome></direction-type></direction>';
+    const once = await check(piano([attributes() + mark + plainBar]), 1);
+    const threeTimes = await check(piano([attributes() + mark.repeat(3) + plainBar]), 1);
+    equal(threeTimes.pagesvg[0].length, once.pagesvg[0].length);
+  });
+
   test('import: no tempo gives 100 and a warning', async () => {
     const data = await check(piano([attributes() + plainBar]), 1);
     equal(data.notes[0][1], 2.4);

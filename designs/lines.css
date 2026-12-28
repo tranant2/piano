@@ -48,7 +48,7 @@ body:has(.map) .player .all {
   padding-inline: 0;
 }
 
-.before b, .habits b {
+.before b {
   color: var(--text);
   text-decoration: underline;
   text-decoration-thickness: 1px;

@@ -267,7 +267,10 @@
 
     if (piece.geo) {
       const bar = Core.barAt(note[0]);
-      const line = $(`.line[data-l="${Core.lineKey(bar)}"]`, score);
+      // small notes before a bar line can be printed on the next line of music
+      const drawn = firstElementOf(note);
+      const printedOn = drawn && drawn.closest('.line');
+      const line = printedOn && !printedOn.hidden ? printedOn : $(`.line[data-l="${Core.lineKey(bar)}"]`, score);
       if (line) return {element: line, from: 0, to: 1};
       const [, , page, , , top, bottom] = bar;
       const [, pageTop, , pageHeight] = Core.viewBox(piece.pages[page]);

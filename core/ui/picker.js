@@ -144,6 +144,12 @@
     return html;
   }
 
+  /* A song can hold somebody's own learning page, and removing it cannot be undone. */
+  function removeSong() {
+    const {id, t} = Core.song;
+    if (confirm(`Remove “${t}” and its learning page from this browser? This cannot be undone.`)) Core.removeFile(id);
+  }
+
   /* the learn buttons */
   function learn(el) {
     const draw = () => {
@@ -153,7 +159,7 @@
     el.onclick = event => {
       const button = event.target.closest('button');
       if (!button) return;
-      if (button.dataset.k == 'del') Core.removeFile(Core.song.id);
+      if (button.dataset.k == 'del') removeSong();
       else Core.mark(Core.song.id, button.dataset.k);
     };
     on('list', draw);

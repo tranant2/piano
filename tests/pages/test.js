@@ -424,13 +424,13 @@ ready The end is quiet.
     root.innerHTML = '<article class="paper"></article><div class="dock"></div>';
     document.body.append(root);
     const paper = root.firstChild;
-    const draw = UI.parted(root, paper, {fill(score, notes) {
+    const {draw} = UI.parted(root, paper, {fill(score, notes) {
       UI.marks(score, notes);
       UI.written(score, notes, true, true);
     }});
     UI.wire(root);
     await Core.open(id);
-    draw(Core.song);
+    draw();
     const texts = selector => [...paper.querySelectorAll(selector)].map(element => element.textContent);
     const shown = selector => [...paper.querySelectorAll(selector)].filter(element => !element.closest('[hidden]')).length;
     equal(texts('.map b'), ['Start', 'Main tune', 'Second tune', 'Finish']);
