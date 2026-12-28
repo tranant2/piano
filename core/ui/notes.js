@@ -1,5 +1,5 @@
-/* THE TEACHER'S PAGE around the score: title, history, before you play, checklist, habits.
-   Blocks without content draw nothing. */
+/* THE TEACHER'S PAGE around the score: title, history, before you play, checklist, and the foot of the page.
+   Blocks without content, and blocks that are switched off, draw nothing. */
 (() => {
   const { $, esc } = Core;
 
@@ -14,24 +14,23 @@
     const who = [esc(song.by)];
     if (song.st && notes) who.push(`Stage ${esc(song.st)} of 6`);
     if (notes && notes.level) who.push(esc(notes.level));
-    const heart = notes ? notes.heart : NO_NOTES;
     return '<header>'
       // The first column of the header stays, also when it is empty, so the title does not move.
       + `<p class="facts">${facts.join('<br>')}</p>`
       + `<h1>${esc(song.t)}</h1>`
       + `<p class="who">${who.join('<br>')}</p>`
       + '</header>'
-      + (heart ? `<p class="heart">${esc(heart)}</p>` : '');
+      + (notes ? '' : `<p class="nonotes">${esc(NO_NOTES)}</p>`);
   }
 
   /* history, the composer's wishes, style, and the way to Howl's */
   function about(song) {
     const story = window.STORY[song.id];
-    if (!story || !story.hist) return '';
+    if (!story || !story.hist || !View.on('history')) return '';
     let html = paragraph('A little history', story.hist);
     if (story.wish) html += paragraph(`What ${story.who || song.by} wanted`, story.wish);
     html += paragraph('Style you learn', story.style);
-    if (story.rub.start) {
+    if (story.rub.start && View.on('sing')) {
       html += `<p class="rubato"><b>Rubato: bending time</b>${esc(story.rub.how)}</p>`;
     }
     html += paragraph(story.howlT || 'On the road to Howl\'s', story.howl);
@@ -43,7 +42,7 @@
   }
 
   function before(notes) {
-    if (!notes || !notes.before.length) return '';
+    if (!notes || !notes.before.length || !View.on('before')) return '';
     const items = notes.before.map(([title, text]) => paragraph(title, text));
     return `<section class="before"><h2>Before you play</h2><div>${items.join('')}</div></section>`;
   }
@@ -53,9 +52,10 @@
     if (!notes) return '';
     const column = html => html ? `<section>${html}</section>` : '';
     const titled = (title, text) => text ? `<h2>${title}</h2><p>${esc(text)}</p>` : '';
-    const steps = notes.steps.map(step => `<li>${esc(step)}</li>`).join('');
-    const checklist = checks(song.id, 'r', notes.ready);
-    const html = column(titled('Sound', notes.sound) + titled('Pedal', notes.pedal))
+    const sound = View.on('sing') ? titled('Sound', notes.sound) + titled('Pedal', notes.pedal) : '';
+    const steps = View.on('ready') ? notes.steps.map(step => `<li>${esc(step)}</li>`).join('') : '';
+    const checklist = View.on('ready') ? checks(song.id, 'r', notes.ready) : '';
+    const html = column(sound)
       + column(steps && `<h2>Learn it in this order</h2><ol>${steps}</ol>`)
       + column(checklist && `<h2>You are ready when</h2>${checklist}`);
     return html ? `<div class="end">${html}</div>` : '';
@@ -100,22 +100,13 @@
 
   /* ---- foot of the page ---- */
 
-  function habit([title, text, kind, source, url]) {
-    const kindName = { r: 'Study', t: 'Teaching tradition', o: 'Opinion' }[kind];
-    const from = url ? `${kindName}: ${UI.sourceLink(url, source)}` : kindName;
-    return `<p><b>${esc(title)}</b>${esc(text)} <small>${from}</small></p>`;
-  }
+  /* The ten habits are the same for every piece, so they live on Home. */
+  const foot = () => '<p class="foot"><button data-habits>Ten habits that help with every piece</button></p>';
 
-  /* the ten habits for every piece, and the button to add a song */
-  function habits() {
-    const general = window.GENERAL;
-    const items = general.groups.flatMap(group => group.items);
-    return '<details class="habits"><summary>Ten habits that help with every piece</summary>'
-      + `<div>${items.map(habit).join('')}</div><p class="about">${esc(general.about)}</p></details>`
-      + '<div class="own"><label class="add">Add your own song (MIDI file)'
-      + '<input type="file" data-midi accept=".mid,.midi,audio/midi"></label>'
-      + '<p class="msg" role="alert"></p></div>';
-  }
+  /* the box to add a song from a MIDI file. It works wherever it is drawn */
+  const midiBox = () => '<div class="own"><label class="add">Add a song from a MIDI file'
+    + '<input type="file" data-midi accept=".mid,.midi,audio/midi"></label>'
+    + '<p class="msg" role="alert"></p></div>';
 
   async function addMidi(input) {
     const file = input.files[0];
@@ -137,5 +128,9 @@
     else if (data.c) saveTick(event.target);
   });
 
-  Object.assign(UI, { head, about, before, end, checks, progText, habits, nonotes: NO_NOTES });
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-habits]')) Home.open('habits');
+  });
+
+  Object.assign(UI, { head, about, before, end, checks, progText, foot, midiBox, nonotes: NO_NOTES });
 })();
