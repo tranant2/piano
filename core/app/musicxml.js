@@ -20,6 +20,7 @@
     musescore: 'This is a MuseScore file. Open it in MuseScore, export it as MusicXML, and import that file.',
     other: 'This is not a MusicXML file. Export your score as MusicXML (.musicxml, .xml or .mxl) and try again.',
     broken: 'This file is broken or incomplete. Export it again from your music program.',
+    noUnpacking: 'This browser is too old to open .mxl files. Export your score as .musicxml instead.',
     entities: 'This file has hidden definitions that the app does not accept. Export it again from your music program.',
     timewise: 'This is an old kind of MusicXML. Open it in a music program, export it again, and import the new file.',
     instruments: 'This file has more than one instrument. Export the piano part alone from your music program, and import that file.',
@@ -110,6 +111,7 @@
 
   /* Stops while unpacking, because a tiny zip can hold a huge file. */
   async function inflate(packed) {
+    if (!window.DecompressionStream) refuse('noUnpacking');
     const reader = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
     const chunks = [];
     let size = 0;
