@@ -140,4 +140,4 @@ The folders `music/` and `scores/` are for private files. Git ignores them, and 
 - [Verovio](https://www.verovio.org/), which draws imported scores: LGPL-3.0. It is unchanged in `vendor/verovio`, with its licence texts and a link to its source code.
 - The fonts in `core/fonts.css`: [SIL Open Font License](core/fonts-license.txt). They are Libre Baskerville and Patrick Hand, by their own authors.
 - The piano sounds in `core/sounds.js`: [MIT License](core/sounds-license.txt). They come from the FluidR3 SoundFont by Frank Wen.
-- The 13 scores in `core/scores`: eight are free for any use, and four are under CC BY-SA 4.0, which asks for credit and the same licence. The score of the Waltz in A minor has no stated licence. [Who made each score](docs/CREDITS.md) lists them all.
+- The 13 scores in `core/scores`: nine are free for any use, and four are under CC BY-SA 4.0, which asks for credit and the same licence. [Who made each score](docs/CREDITS.md) lists them all.

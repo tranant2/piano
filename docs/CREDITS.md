@@ -11,6 +11,7 @@ Public domain, or CC0 where noted.
 | Piece | File in `core/scores/` | Score typed by | Printed edition | Source |
 |---|---|---|---|---|
 | Burgmüller, Arabesque, op. 100 no. 2 | `arabesque.js` | Bas Wassink | Collection Litolff, 19th century | [Mutopia 203](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203) |
+| Chopin, Waltz in A minor, B. 150 | `waltzam.js` | Rain Zhang, 2025. Typed again for this app with `tools/waltz.py` | Not named | [IMSLP 968535](https://imslp.org/wiki/Special:ImagefromIndex/968535), CC0 |
 | Satie, Gymnopédie No. 1 | `gymno1.js` | Evin Robertson | Dover | [Mutopia 37](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37) |
 | Chopin, Prelude in E minor, op. 28 no. 4 | `prel4.js` | Magnus Lewis-Smith | Peters, 1879 | [Mutopia 468](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=468) |
 | Beethoven, Für Elise | `elise.js` | Stelios Samelis | Breitkopf & Härtel, 1888 | [Mutopia 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) |
@@ -31,10 +32,6 @@ These four files are under [Creative Commons Attribution-ShareAlike 4.0](https:/
 | Chopin, Nocturne in E flat, op. 9 no. 2 | `noct.js` | Renato Biolcati Rinaldi | Schirmer, 1881 | [Mutopia 1590](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1590) |
 
 The score files name version 4.0. For the two Bach pieces and the Nocturne, the Mutopia page still says 3.0.
-
-## No licence stated
-
-**Chopin, Waltz in A minor, B. 150** (`waltzam.js`). The file names [a MuseScore page by dimgerasimou](https://musescore.com/score/1749181) as its source, and no licence is stated there. The music is free, but do not treat this score file as open.
 
 ## Piano sounds
 

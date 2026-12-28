@@ -80,6 +80,7 @@ window.WORDS=[
 ['Con anima|anima','Italian','con AH-nee-ma','With soul. Some also read it as: with life.','Bring the tune out and let it move with feeling.'],
 ['Leggiero|leggiermente|leggieremente|legg.','Italian','leh-JEH-ro','Light.','Play near the surface of the keys. Almost no arm weight.'],
 ['Grazioso','Italian','grah-tsee-OH-so','Graceful.','Round every phrase end. Nothing heavy, nothing sudden.'],
+['Brillante','Italian','breel-LAHN-teh','Bright, sparkling.','Clear fingers and a ringing top. Bright does not mean faster.'],
 ['Risoluto','Italian','ree-so-LOO-toh','Firm, determined.','A steady beat and a clear, full sound right to the last chord.'],
 ['Agitato','Italian','ah-jee-TAH-toh','Restless.','The unrest is in the inner notes. The beat itself stays under control.'],
 ['Lent et douloureux|douloureux','French','lahn eh doo-loo-RUH','Slow and sorrowful.','Heavy steps, very soft. Do not add drama: the calm is what makes it sad.'],
