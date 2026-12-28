@@ -22,9 +22,9 @@
   const COLOURS = [{ name: 'light', title: 'Light' }, { name: 'dark', title: 'Dark' }];
 
   function content() {
-    return '<div class="ptop"><h2 id="settings-title">Settings</h2>'
+    return '<div class="settings-head"><h2 id="settings-title">Settings</h2>'
       + '<button class="x" data-close aria-label="Close settings">×</button></div>'
-      + '<div class="gbody">'
+      + '<div class="settings-body">'
       + group('How much to show', choices('How much to show', 'mode', View.modes)
         + '<p class="custom">You have your own mix now. Choose one of the three to go back.</p>')
       + group('Play bar', choices('Place of the play bar', 'place', View.places)

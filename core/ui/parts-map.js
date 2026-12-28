@@ -19,7 +19,7 @@
 
   /* the map: Start, every part of the music, Finish. A wider button is a longer part; a dot is a note from the teacher.
      order = the parts of this page, see partsOf */
-  function map(notes, order) {
+  function map(notes, order = ['start', 'finish']) {
     const noteBars = [
       ...(View.on('spots') ? notes.spots.map(spot => spot.b[0]) : []),
       ...(View.on('sing') ? [...UI.songs(), ...UI.rubs()].map(tip => tip[0]) : []),
@@ -171,7 +171,7 @@
      extra() gives the HTML that stays under the map; covered(score) = the pixels that the play bar hides below.
      Returns draw(place) for a new song or a changed page, place() and restore(place) to keep the place in the
      score while something changes, and goTo(bar). */
-  function parted(root, paper, { fill, after, covered, extra = () => '' }) {
+  function parted(root, paper, { fill, after, covered = () => 0, extra = () => '' }) {
     let current = 'all';
     let order = [];
     let lines = [];
@@ -503,5 +503,5 @@
     };
   }
 
-  Object.assign(UI, { parted, wire });
+  Object.assign(UI, { map, parted, wire });
 })();

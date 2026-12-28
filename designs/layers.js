@@ -142,9 +142,11 @@
       const buttons = $('.sheets', paper);
       if (buttons) buttons.hidden = !bars;
       closeKeys();
-      paper.querySelectorAll('.same').forEach(remark => {
-        remark.hidden = !!bars && (+remark.dataset.a < bars[0] || +remark.dataset.a > bars[1]);
-      });
+      if (bars) {
+        paper.querySelectorAll('.same').forEach(remark => {
+          remark.hidden = +remark.dataset.a < bars[0] || +remark.dataset.a > bars[1];
+        });
+      }
       drawLayers();
     };
 

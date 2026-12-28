@@ -379,6 +379,13 @@
   }
 }
 
+/* the score is narrow beside the bar: keep what sticks to the top low */
+@media (max-width: 1099px) {
+  [data-bar=side] .sheets small {
+    display: none;
+  }
+}
+
 /* no room for a bar beside the score */
 @media (max-width: 899px) {
   .more-menu [data-place=side] {
@@ -405,7 +412,22 @@
     padding: 0 10px;
   }
 
+  /* the bar that plays stands on top of the play bar, as on a phone */
+  [data-bar=bottom] .player .at {
+    position: absolute;
+    right: 0;
+    top: -34px;
+    min-width: 0;
+    padding: 5px 14px;
+    background: inherit;
+  }
+
+  [data-bar=bottom] .player .at:empty {
+    display: none;
+  }
+
   [data-bar=bottom] .player .hands button {
+    min-width: 44px;
     padding: 0 5px;
   }
 }
@@ -801,13 +823,17 @@
 
 /* ---- settings ---- */
 .settings {
-  background: var(--paper);
+  background: var(--card);
   color: var(--text);
   border: 2px solid var(--text);
   border-radius: 6px;
 }
 
-.settings .ptop {
+.settings-head {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  align-items: center;
   padding: 12px 10px 10px 24px;
   border-bottom: 1px solid var(--line);
 }
@@ -822,8 +848,10 @@
   line-height: 1;
 }
 
-.settings .gbody {
+.settings-body {
   display: flex;
+  flex: 1;
+  overflow: auto;
   flex-wrap: wrap;
   gap: 26px 32px;
   padding: 20px 24px 26px;
@@ -945,11 +973,11 @@
     height: 42px;
   }
 
-  .settings .ptop {
+  .settings-head {
     padding-left: 16px;
   }
 
-  .settings .gbody {
+  .settings-body {
     padding: 16px;
   }
 
