@@ -422,6 +422,22 @@ label.add:focus-within {
   border-radius: 8px;
   max-width: 90vw;
   font: 16px/1.4 system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#err button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -14px -8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 24px;
+  cursor: pointer;
 }
 
 #opening {

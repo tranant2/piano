@@ -4,6 +4,12 @@
   const { $, esc } = Core;
 
   let current = null;
+  let isTyped = false; // true when the open dialog holds words that are not saved
+
+  /* Asks before typed words are lost. */
+  function mayClose() {
+    return !current || !isTyped || confirm('Close this and lose what you typed?');
+  }
 
   /* Shows a dialog and gives its body. */
   function openDialog(title, html) {
@@ -15,7 +21,14 @@
       + '<button type="button" data-close aria-label="Close">×</button></div>'
       + `<div class="ed-body">${html}</div>`;
     dialog.addEventListener('click', event => {
-      if (event.target.closest('[data-close]')) dialog.close();
+      if (event.target.closest('[data-close]') && mayClose()) dialog.close();
+    });
+    dialog.addEventListener('input', event => {
+      if (event.target.type !== 'file') isTyped = true;
+    });
+    // the Escape key. Closing the file chooser sends the same event, from its own field
+    dialog.addEventListener('cancel', event => {
+      if (event.target === dialog && !mayClose()) event.preventDefault();
     });
     dialog.addEventListener('close', () => {
       dialog.remove();
@@ -23,6 +36,7 @@
     });
     document.body.append(dialog);
     current = dialog;
+    isTyped = false;
     dialog.showModal();
     const body = $('.ed-body', dialog);
     const first = $('input:not([type=file]), textarea, select', body);
@@ -95,5 +109,5 @@
     return form;
   }
 
-  Object.assign(Editor, { openDialog, closeDialog, openForm, field });
+  Object.assign(Editor, { openDialog, closeDialog, mayClose, openForm, field });
 })();

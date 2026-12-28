@@ -382,6 +382,67 @@ ready The end is quiet.
     equal(NOTES[id].ready, ['Again']);
   }));
 
+  /* Writes to the database directly, as another tab does. change(record) gives the new record, or null to remove it. */
+  function inAnotherTab(id, change) {
+    return new Promise((resolve, reject) => {
+      const opening = indexedDB.open('piano', 1);
+      opening.onerror = reject;
+      opening.onsuccess = () => {
+        const database = opening.result;
+        const transaction = database.transaction('pdf', 'readwrite');
+        const store = transaction.objectStore('pdf');
+        const reading = store.get('song:' + id);
+        reading.onsuccess = () => {
+          const record = change(reading.result);
+          if (record) store.put(record, 'song:' + id);
+          else store.delete('song:' + id);
+        };
+        transaction.oncomplete = () => {
+          database.close();
+          resolve();
+        };
+      };
+    });
+  }
+
+  test('save: the work of another tab is never written over', () => withSongs(async () => {
+    const {id} = await Pages.create(packed(song()));
+    await Pages.save(id, {ready: ['Mine']});
+    await inAnotherTab(id, record => ({...record, page: 'ready Theirs\n', rev: record.rev + 1}));
+    await fails(() => Pages.save(id, {ready: ['Mine again']}), 'another tab');
+    await fails(() => Pages.save(id, {ready: ['Try again']}), 'another tab');
+    await reload();
+    equal(NOTES[id].ready, ['Theirs']);
+    await Pages.save(id, {ready: ['After a reload']});
+    await inAnotherTab(id, () => null);
+    await fails(() => Pages.save(id, {ready: ['Back?']}), 'another tab');
+    ok(!(id in await Core.store.all()), 'a removed song stays removed');
+  }));
+
+  test('save: a song from before this check can be saved', () => withSongs(async () => {
+    const {id} = await Pages.create(packed(song()));
+    await inAnotherTab(id, ({rev, ...record}) => record);
+    await reload();
+    await Pages.save(id, {ready: ['One']});
+    await Pages.save(id, {ready: ['Two']});
+    await reload();
+    equal(NOTES[id].ready, ['Two']);
+  }));
+
+  test('own songs: the person hears when they cannot be read or removed', () => withSongs(async () => {
+    const {id} = await Pages.create(packed(song()));
+    const {all, remove} = Core.store;
+    try {
+      Core.store.all = () => Promise.reject(Error('off'));
+      Core.store.remove = () => Promise.reject(Error('off'));
+      equal((await errorsDuring(() => Core.loadUser())).length, 1);
+      equal((await errorsDuring(() => Core.removeFile(id))).length, 1);
+      ok(Core.userSong(id), 'the song is still there');
+    } finally {
+      Object.assign(Core.store, {all, remove});
+    }
+  }));
+
   test('save: a page with a mistake changes nothing', () => withSongs(async () => {
     const {id} = await Pages.create(packed(song()));
     await fails(() => Pages.save(id, {spots: [{b: [2, 99], h: 'R', t: 'a', w: 'b', d: 'c'}]}), 'Bar 99 does not exist');
@@ -481,7 +542,7 @@ ready The end is quiet.
     const again = await Pages.create(new File([text], name));
     ok(again.id !== id, 'it is a new song');
     equal(again.warnings, []);
-    equal(Core.userSong(again.id), Core.userSong(id));
+    equal(Core.userSong(again.id), {...Core.userSong(id), t: 'Small song (2)'}, 'only the title differs:');
   }));
 
   test('export: file names', () => withSongs(async () => {

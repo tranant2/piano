@@ -14,6 +14,7 @@ Read this before you change code. It names what each file may rely on.
 | Files | Job |
 |---|---|
 | `core/notes.js story.js theory.js technique.js words.js where.js` | Content. Not code. Do not reformat |
+| `core/start.js` | Loads last: shows the design and error messages, then opens Home or the last song |
 | `core/app/*` | Songs, storage, score, sound. No looks |
 | `core/ui/*` | Pieces of the page |
 | `designs/*` | Layout and looks |
@@ -33,7 +34,7 @@ These public names stay as they are:
 Events: `opening song score options region play tick note drill list check error`.
 
 Own songs:
-- `Core.store.all()`, `Core.store.put(id, record)`, `Core.store.remove(id)` return promises and reject when saving fails. Database `piano`, store `pdf`, keys `song:` + id. These names must not change, or people lose their songs.
+- `Core.store.all()`, `Core.store.put(id, record)`, `Core.store.remove(id)` return promises and reject when saving fails. Database `piano`, store `pdf`, keys `song:` + id. These names must not change, or people lose their songs. Writes run in the order they were asked for. Each stored record has a `rev` that only `storage.js` uses: when another tab changed or removed the record, `put` rejects with the error name `ChangedElsewhere` and writes nothing.
 - `Core.newId()` gives a new id: `own_` + letters and digits. Old ids are `own_` + a file name with any characters, and still work.
 - `Core.addSong(record)` stores, adds to the list, emits `list`, and resolves with the id. When saving fails it does not reject: it emits `error` with a sentence for the person, and the song works until a reload.
 - `Core.updateSong(id, record)` stores a changed record, emits `list`, and **rejects** when saving fails. The caller must tell the person.
@@ -103,9 +104,10 @@ A single bar is `spot 7 R`. Hands are `R`, `L` or `B`. Skills are the keys of `S
 
 | Call | Does |
 |---|---|
-| `create(file)` | `.musicxml .xml .mxl` or `.pianopage.json` to a stored song. Resolves with `{id, warnings}` |
+| `create(file)` | `.musicxml .xml .mxl` or `.pianopage.json` to a stored song. Resolves with `{id, warnings}`. A title that is taken gets " (2)" |
 | `get(id)` / `save(id, page)` | The page object of an own song / store and register it |
 | `register(id)` / `registerAll()` | Put a stored page into `NOTES`, `STORY` and `TECH` in the shapes the app reads |
+| `empty()` | A new page object without content |
 | `toText(page)` | Page object to text |
 | `fromText(text, lastBar)` | `{page, errors: [{line, message}]}`. Line counts from 1 |
 | `forAI(id)` | The text to paste into an AI: instructions, format, skills, and the notes in compact form. Works for every piece with bars |
@@ -116,7 +118,7 @@ A single bar is `spot 7 R`. Hands are `R`, `L` or `B`. Skills are the keys of `S
 
 Files from other people may hold scripts. The importer and `Pages.clean` share one safe list: `Core.cleanSvg(markup)` in `core/app/musicxml.js` takes SVG markup and returns it with only known-safe elements and attributes.
 
-`Editor.start()` opens the screen to make a page. `Editor.edit(id)` turns on editing for an own song. `Home.open()`, `Settings.open()`.
+`Editor.start()` opens the screen to make a page. `Editor.edit(id)` turns on editing for an own song. `Editor.mayClose()` asks before typed words in an open dialog are lost, and is true when they may go. `Home.open()`, `Settings.open()`.
 
 `UI.refresh()` draws the open song again after its page changed, and keeps the chosen part, the scroll position and the chosen bars.
 The top bar has: Home, the song menu, the learn buttons, "Make your own page" (`Editor.start()`), "Edit page" for own songs with bars (`Editor.edit(id)`), and Settings.

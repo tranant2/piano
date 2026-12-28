@@ -27,7 +27,8 @@ CHANGE THE CODE
 Read docs/CONTRACT.md first. It says what each file does and what the others rely on.
 core/app/  Songs, saving, import, score and sound. No looks. core.js loads first.
 core/ui/   The pieces of the page: play bar, song menu, notes, word cards and more. ui.js loads first.
-core/      theme.css     the colours, light and dark
+core/      start.js      starts the app; it loads last
+           theme.css     the colours, light and dark
            fonts.css     the fonts, stored inside the file
            sounds.js     the piano sounds
            where.js      where the words stand in the scores (made by a script)

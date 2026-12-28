@@ -494,5 +494,5 @@ Modes: ${listed(Object.keys(MODES), MODES)}.`;
     return `${instructions(lastBarOf(song))}\n\nTHE PIECE\n${aboutPiece(song, beat)}\n\nNOTES\n${LEGEND}\n${notesText(song, song.key, beat)}\n`;
   }
 
-  window.Pages = {toText, fromText, forAI};
+  window.Pages = {empty: emptyPage, toText, fromText, forAI};
 })();

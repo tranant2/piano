@@ -62,7 +62,7 @@ if __name__ == '__main__':
         a = address()
         if a: print(f'  On your tablet or phone:  http://{a[0]}:{PORT}' + (f'\n  If that fails:            http://{a[1]}:{PORT}' if len(a) > 1 else ''))
         else: print('  No Wi-Fi address found. Connect this computer to the Wi-Fi, then start again.')
-        print('\n  The tablet or phone must be on the same Wi-Fi. Keep this window open while you play.\n  Use this at home, not on public Wi-Fi: anyone on the network could open the app.')
+        print('\n  The tablet or phone must be on the same Wi-Fi. Keep this window open while you play.\n  Use this at home, not on public Wi-Fi: anyone on the network could open the app and\n  the music in the folders music and scores.')
     print('\n  Press Control and C to stop.\n', flush=True)
     if BROWSER: threading.Thread(target=webbrowser.open, args=(f'http://localhost:{PORT}/',), daemon=True).start()   # visitors can already connect
     try: server.serve_forever()

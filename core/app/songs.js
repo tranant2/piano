@@ -126,16 +126,17 @@
   }
 
   async function removeFile(id) {
+    try {
+      await Core.store.remove(id);
+    } catch (e) {
+      emit('error', 'This song could not be removed. Reload the page and try again.');
+      return;
+    }
     delete state.user[id];
     delete state.saved.song[id];
     delete state.saved.check[id];
     if (state.saved.last === id) delete state.saved.last;
     Core.save();
-    try {
-      await Core.store.remove(id);
-    } catch (e) {
-      // it was never saved, or storage is switched off
-    }
     await Core.open('waltzam');
   }
 
@@ -143,7 +144,8 @@
     try {
       state.user = await Core.store.all();
     } catch (e) {
-      return; // no storage in this browser: there are no own songs to show
+      emit('error', 'This browser does not show your own songs now. They may come back after you reload the page.');
+      return;
     }
     if (Object.keys(state.user).length) emit('list');
   }

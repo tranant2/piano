@@ -47,7 +47,7 @@ The tablet or phone uses the app from your computer, so the computer must stay o
    - Linux: run `./start.sh --wifi`.
 3. Type the address from the window into the browser of the tablet or phone.
 
-Use this at home, not on public Wi-Fi. Anyone on the same network could open the app.
+Use this at home, not on public Wi-Fi. Anyone on the same network could open the app, and also the music in the folders `music/` and `scores/` if you have them.
 
 ## Make your own learning page
 
@@ -94,6 +94,7 @@ Your songs, pages and ticks are saved **in this browser on this device only**. N
 - **Use "Save a copy".** It downloads one `.pianopage.json` file for a song and its page. Import that file to get the page back, to move it to another device or to share it. Share only music that you may share.
 - Clearing the browser's data deletes your work. A private window forgets it when you close it.
 - Safari can delete the data of a website after [seven days of use without a visit to it](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
+- If the same song is open in two tabs, only the tab that saves first can change it. The other says so and asks you to reload.
 - Each address is a separate place. Work you did in `index.html` opened directly does not appear at http://localhost:8765, and the other way round. The Wi-Fi address is a third place, and it can change. If your work seems to be gone, try the address you used before.
 
 ## What is where
@@ -103,6 +104,7 @@ Your songs, pages and ticks are saved **in this browser on this device only**. N
 | `index.html` | The page that loads everything |
 | `core/notes.js`, `story.js`, `theory.js`, `technique.js`, `words.js` | The teacher's words. Safe to edit |
 | `core/scores/` | The 13 classical scores |
+| `core/start.js` | Starts the app: shows the design, then Home or the last song |
 | `core/app/` | Songs, saving, import, score and sound |
 | `core/ui/` | The pieces of the page |
 | `designs/` | Layout and looks |

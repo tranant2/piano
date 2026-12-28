@@ -5,8 +5,7 @@
 
   /* A copy with every field, so nobody has to ask whether a list is there. */
   function complete(page) {
-    const empty = { key: '', beat: '', ai: false, parts: [], before: [], spots: [], sing: [], drills: [], ready: [] };
-    return { ...empty, ...JSON.parse(JSON.stringify(page || {})) };
+    return { ...Pages.empty(), ...JSON.parse(JSON.stringify(page || {})) };
   }
 
   /* ---- bars ---- */
@@ -63,28 +62,14 @@
 
   /* ---- notes ---- */
 
-  /* A tied note is written as two or more notes, and all of them belong to one hand.
-     Gives the places of the whole chain. note = [start, length, midi, hand, heard]; heard is 0 after a tie. */
+  /* The places of all notes that are tied to one note, with its own place.
+     An import lets every note of a tie end when the whole tie ends. Two voices on the same key count as one too. */
   function tiedNotes(notes, index) {
-    const near = (a, b) => Math.abs(a - b) < .02;
-    const follows = (before, after) =>
-      after[4] === 0 && after[2] === before[2] && after[3] === before[3] && near(before[0] + before[1], after[0]);
-    const chain = [index];
-    let first = notes[index];
-    while (first[4] === 0) {
-      const place = notes.findIndex(note => note !== first && follows(note, first));
-      if (place < 0 || chain.includes(place)) break;
-      chain.unshift(place);
-      first = notes[place];
-    }
-    let last = notes[index];
-    for (;;) {
-      const place = notes.findIndex(note => note !== last && follows(last, note));
-      if (place < 0 || chain.includes(place)) break;
-      chain.push(place);
-      last = notes[place];
-    }
-    return chain;
+    const endOf = ([start, length]) => start + length;
+    const [, , midi, hand] = notes[index];
+    const end = endOf(notes[index]);
+    const isTied = note => note[2] === midi && note[3] === hand && Math.abs(endOf(note) - end) < .02;
+    return notes.flatMap((note, place) => isTied(note) ? [place] : []);
   }
 
   Editor.rules = {

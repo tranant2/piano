@@ -55,14 +55,5 @@ document.documentElement.dataset.theme=theme||(matchMedia('(prefers-color-scheme
 <script src="core/ui/editor-start.js"></script>
 <!-- The design. With two or more design files here, a switch appears at the top. -->
 <script src="designs/layers.js"></script>
-<script>
-{const sw=document.getElementById('switch'),app=document.getElementById('app');
-const show=id=>{const d=DESIGNS.find(x=>x.id==id)||DESIGNS[0];Core.stop();Core.off();app.innerHTML='';document.querySelectorAll('link[data-d]').forEach(l=>l.disabled=!l.dataset.d.split(' ').includes(d.id));document.body.dataset.design=d.id;Core.pref('design',d.id);sw.hidden=DESIGNS.length<2;sw.innerHTML='<span>Design</span>'+DESIGNS.map(x=>`<button data-d="${x.id}" aria-pressed="${x==d}">${x.name}</button>`).join('');scrollTo(0,0);
-Core.on('error',m=>{const e=document.createElement('p');e.id='err';e.setAttribute('role','alert');e.textContent=m;document.getElementById('err')?.remove();app.append(e)});/* a fresh box each time, so buttons of the last design stop listening */const box=document.createElement('div');app.append(box);d.mount(box)};
-sw.onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.d)};
-/* own songs and their pages first, so the last song can be one of them */
-const start=async()=>{show(Core.pref('design'));await Core.loadUser();Pages.registerAll();
-if(!Core.last)Home.open();else Core.open(Core.all().some(x=>x.id==Core.last)?Core.last:'waltzam')};
-start();
-}
-</script></body></html>
+<script src="core/start.js"></script>
+</body></html>

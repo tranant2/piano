@@ -53,13 +53,11 @@
   const LISTS = [
     ['parts', 'Parts', ([bar, name]) => `From bar ${bar}: ${name}`],
     ['before', 'Before you play', ([title, text]) => `${title}: ${text}`],
-    ['spots', 'Hard spots', ({ b, t }) => `${barsInText(b)}: ${t}`],
-    ['sing', 'Make it sing', ([first, last, text]) => `${barsInText([first, last])}: ${text}`],
-    ['drills', 'Drills', ({ b, t }) => `${barsInText(b)}: ${t}`],
+    ['spots', 'Hard spots', ({ b, t }) => `${UI.barsText(b)}: ${t}`],
+    ['sing', 'Make it sing', ([first, last, text]) => `${UI.barsText([first, last])}: ${text}`],
+    ['drills', 'Drills', ({ b, t }) => `${UI.barsText(b)}: ${t}`],
     ['ready', 'You are ready when', text => text],
   ];
-
-  const barsInText = ([first, last]) => first === last ? `Bar ${first}` : `Bars ${first} to ${last}`;
 
   const isEmpty = page => LISTS.every(([list]) => !page[list].length);
 

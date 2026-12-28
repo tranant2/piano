@@ -147,7 +147,7 @@
     session.message = `${describe(notes[index])} now.`;
     session.undo = null; // a second tap moves the note back
     showHands();
-    return Editor.save(session, () => Core.updateSong(session.id, record));
+    return Editor.save(session, Core.updateSong(session.id, record));
   }
 
   /* ---- taps and keys ---- */

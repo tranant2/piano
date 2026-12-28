@@ -95,7 +95,8 @@
   });
 
   test('editor: a tied note moves to the other hand as a whole', () => {
-    const notes = [[0, 1, 60, 0, 3], [0, 1, 64, 0, 1], [1, 1, 60, 0, 0], [2, 1, 60, 0, 0], [3, 1, 60, 0, 1]];
+    // as an import gives them: every note of a tie ends when the whole tie ends
+    const notes = [[0, 3, 60, 0, 3], [0, 1, 64, 0, 1], [1, 2, 60, 0, 0], [2, 1, 60, 0, 0], [3, 1, 60, 0, 1]];
     equal(Editor.rules.tiedNotes(notes, 0), [0, 2, 3]);
     equal(Editor.rules.tiedNotes(notes, 3), [0, 2, 3]);
     equal(Editor.rules.tiedNotes(notes, 1), [1]);
@@ -173,6 +174,65 @@
     await Editor.commit(withReady(['two', 'one', 'three']), '');
     equal([0, 1, 2].map(i => Core.checked(ID, `r${i}`)), [true, false, false]);
   }));
+
+  test('editor: Undo brings back the ticks of a page that was replaced', editing(async () => {
+    await Editor.commit({ page: { ...Editor.session.page, ready: ['one', 'two', 'three'] } }, '');
+    Core.check(ID, 'r0', true);
+    Core.check(ID, 'r2', true);
+    await Editor.usePage(Editor.rules.complete({ ready: ['other', 'three'] }));
+    equal([0, 1].map(i => Core.checked(ID, `r${i}`)), [false, true]);
+    Core.check(ID, 'r1', false); // this tick was taken away after the change, so it stays away
+    await Editor.undo();
+    equal([0, 1, 2].map(i => Core.checked(ID, `r${i}`)), [true, false, false]);
+  }));
+
+  test('editor: a change from another tab is told', editing(async () => {
+    Core.store.put = () => Promise.reject(Object.assign(Error('changed'), { name: 'ChangedElsewhere' }));
+    await Editor.commit({ page: Editor.rules.addNote(Editor.session.page, 'spots', spot(1, 2)) }, 'Added.');
+    ok(Editor.session.problem.includes('another tab'), Editor.session.problem);
+  }));
+
+  test('editor: a note that moves during a slow save does not bring back an older page', editing(async saved => {
+    const { put } = Core.store;
+    Core.store.put = async (id, record) => {
+      await new Promise(resolve => setTimeout(resolve, 20));
+      return put(id, record);
+    };
+    const withReady = ready => ({ page: { ...Editor.session.page, ready } });
+    const saves = [Editor.commit(withReady(['first']), ''), Editor.commit(withReady(['first', 'second']), ''), Editor.moveNote(0)];
+    await Promise.all(saves);
+    equal(saved.page().ready, ['first', 'second']);
+    equal(Core.userSong(ID).data.notes[0][3], 1);
+  }));
+
+  test('editor: a dialog asks before typed words are lost', () => {
+    const ask = window.confirm;
+    let questions = 0;
+    let answer = false;
+    window.confirm = () => {
+      questions++;
+      return answer;
+    };
+    try {
+      const open = () => Editor.openDialog('Test', '<input><button data-close>Cancel</button>');
+      const isOpen = () => !!document.querySelector('.ed-dialog[open]');
+      open().querySelector('[data-close]').click();
+      equal([questions, isOpen()], [0, false], 'nothing typed:');
+      const body = open();
+      body.querySelector('input').dispatchEvent(new Event('input', { bubbles: true }));
+      body.querySelector('[data-close]').click();
+      equal([questions, isOpen()], [1, true], 'the person stays:');
+      const escape = new Event('cancel', { cancelable: true });
+      body.closest('dialog').dispatchEvent(escape);
+      equal([questions, escape.defaultPrevented], [2, true], 'the Escape key:');
+      answer = true;
+      body.querySelector('[data-close]').click();
+      equal(isOpen(), false);
+    } finally {
+      window.confirm = ask;
+      Editor.closeDialog();
+    }
+  });
 
   test('editor: a note moves to the other hand and back', editing(async () => {
     const { notes } = Core.userSong(ID).data;

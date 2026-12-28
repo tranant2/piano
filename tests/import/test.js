@@ -154,6 +154,7 @@
     const whole = tie => note('C5', 48, {type: 'whole', tie}) + back(48) + rest(48, 2);
     const data = await check(piano([TEMPO_60 + whole(['start']), whole(['stop', 'start']), whole(['stop'])]), 3);
     equal(data.notes, [[0, 12, 72, 0, 12], [4, 8, 72, 0, 0], [8, 4, 72, 0, 0]]);
+    [0, 1, 2].forEach(i => equal(Editor.rules.tiedNotes(data.notes, i), [0, 1, 2], 'Fix hands takes the whole tie:'));
   });
 
   test('import: two voices tie the same key', async () => {

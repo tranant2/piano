@@ -255,6 +255,7 @@
   document.addEventListener('keydown', event => {
     if (event.code !== 'Space' || !state.piece) return;
     if (event.target.closest('button,select,input,textarea,a,label,summary')) return;
+    if (document.querySelector('dialog[open]')) return; // the music is behind the dialog
     event.preventDefault();
     toggle();
   });

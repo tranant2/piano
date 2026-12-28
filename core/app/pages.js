@@ -300,12 +300,20 @@
     return {record, warnings};
   }
 
+  /* The same file can be imported twice. "Waltz (2)" tells the two songs apart. */
+  function freeTitle(title) {
+    const taken = Object.values(Core.state.user).map(record => record.t);
+    let free = title;
+    for (let number = 2; taken.includes(free); number++) free = `${title} (${number})`;
+    return free;
+  }
+
   /* Makes a song from .musicxml, .xml, .mxl or .pianopage.json. Resolves with {id, warnings}. */
   async function create(file) {
     if (file.size > LIMITS.file) refuse('large');
     const isPageFile = /\.json$/i.test(file.name) || await file.slice(0, 1).text() === '{';
     const {record, warnings} = await (isPageFile ? songFromPageFile(file) : songFromMusic(file));
-    const id = await Core.addSong(record);
+    const id = await Core.addSong({...record, t: freeTitle(record.t)});
     register(id);
     return {id, warnings};
   }

@@ -79,6 +79,13 @@
     covered: [0, 0], // how much of the scroller is hidden under bars, at the top and the bottom
   };
 
+  /* Another tab saved a choice. Take it over, or the next save here would wipe it out. */
+  addEventListener('storage', event => {
+    if (event.key !== 'howl') return;
+    state.saved = readSaved();
+    emit('list');
+  });
+
   /* ---- marks, ticks and preferences ---- */
 
   function status(id) {

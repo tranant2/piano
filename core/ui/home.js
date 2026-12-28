@@ -244,8 +244,18 @@
   addEventListener('popstate', event => {
     const place = event.state;
     if (!place || !root) return;
-    if (place.song && isKnown(place.song)) openSong(place.song);
-    else if (place.home || place.song) open();
+    if (!Editor.mayClose()) {
+      // the browser has already gone back, so come here again
+      history.pushState(isShown ? { home: true } : { song: Core.song.id }, '');
+      return;
+    }
+    if (place.song && isKnown(place.song)) {
+      openSong(place.song);
+      return;
+    }
+    // a song that was removed: its place in the history becomes Home, or Back would stop here
+    if (place.song) history.replaceState({ home: true }, '');
+    if (place.home || place.song) open();
   });
 
   /* ---- the frame ---- */

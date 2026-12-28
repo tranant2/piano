@@ -23,18 +23,6 @@
     if (window.View) View.editing(isOn);
   }
 
-  /* Home has no event, so opening it ends editing first. */
-  function leaveWhenHomeOpens() {
-    const home = window.Home;
-    if (!home || home.endsEditing) return;
-    const open = home.open;
-    home.open = (...values) => {
-      stop();
-      return open.apply(home, values);
-    };
-    home.endsEditing = true;
-  }
-
   const canHavePage = id => {
     const record = Core.userSong(id);
     return !!(record && record.data && record.data.geo);
@@ -73,7 +61,6 @@
       opener,
     };
     document.body.classList.add('editing');
-    leaveWhenHomeOpens();
     setEditingView(true);
     Editor.openToolbar();
     showMusic();
@@ -103,10 +90,11 @@
 
   /* ---- saving ---- */
 
-  let queue = Promise.resolve(); // one save after the other, so an older page never lands on a newer one
-
   function reasonFor(error) {
     if (error && error.name === 'QuotaExceededError') return 'Not saved: this browser has no room left.';
+    if (error && error.name === 'ChangedElsewhere') {
+      return 'Not saved: this song was changed or removed in another tab. Reload this page to go on.';
+    }
     return 'Not saved: this browser did not keep the change.';
   }
 
@@ -114,39 +102,34 @@
     Core.emit('error', `The last change to “${session.t}” is not saved. It will be gone after a reload.`);
   }
 
-  /* Runs one save. It never rejects: the toolbar says what went wrong, and Try again saves everything. */
-  function save(session, work) {
+  /* Waits for one save. It never rejects: the toolbar says what went wrong, and Try again saves everything.
+     Core.store keeps the saves in order. */
+  async function save(session, saved) {
     session.saving++;
     Editor.drawToolbar();
-    queue = queue.then(async () => {
-      try {
-        await work();
-        session.problem = '';
-      } catch (error) {
-        session.problem = reasonFor(error);
-      }
-      session.saving--;
-      // the person has already left, so there is no toolbar to say it
-      if (session.problem && Editor.session !== session) tellNotSaved(session);
-      Editor.drawToolbar();
-    });
-    return queue;
+    try {
+      await saved;
+      session.problem = '';
+    } catch (error) {
+      session.problem = reasonFor(error);
+    }
+    session.saving--;
+    // the person has already left, so there is no toolbar to say it
+    if (session.problem && Editor.session !== session) tellNotSaved(session);
+    Editor.drawToolbar();
   }
 
   /* Pages.save stores the whole record, so this also saves a title or a hand that failed before. */
-  function savePage(session) {
-    const { id, page } = session;
-    return save(session, () => Pages.save(id, page));
-  }
+  const savePage = session => save(session, Pages.save(session.id, session.page));
 
   const retry = () => savePage(Editor.session);
 
   const snapshot = ({ page, t, by }) => ({ page, t, by });
 
-  /* Shows and saves another state of the page: {page, t, by} */
-  async function apply(session, next) {
+  /* Shows and saves another state of the page: {page, t, by}. ticked = the lines of the checklist that are ticked */
+  async function apply(session, next, ticked = tickedLines(session)) {
     const isNewTitle = next.t !== session.t || next.by !== session.by;
-    moveTicks(session.id, session.page.ready, next.page.ready);
+    setTicks(session, next.page.ready, ticked);
     Object.assign(session, next);
     if (isNewTitle) {
       // savePage stores the same record right after this, and reports it when saving fails
@@ -178,27 +161,30 @@
       Editor.drawToolbar();
       return Promise.resolve(false);
     }
-    session.undo = snapshot(session);
+    session.undo = { ...snapshot(session), ticked: tickedLines(session) };
     session.message = message;
     return apply(session, { ...snapshot(session), ...change }).then(() => true);
   }
 
   function undo() {
     const { session } = Editor;
-    const before = session.undo;
-    if (!before) return Promise.resolve();
+    if (!session.undo) return Promise.resolve();
+    const { ticked, ...before } = session.undo;
+    // lines that were gone get their old tick back; the others keep the tick they have now
+    const returning = ticked.filter(text => !session.page.ready.includes(text));
     session.undo = null;
     session.message = 'Undone.';
-    return apply(session, before);
+    return apply(session, before, [...returning, ...tickedLines(session)]);
   }
 
   /* Ticks are saved by place in the list. When the list changes, they follow their text. */
-  function moveTicks(id, before, after) {
-    if (before.join('\n') === after.join('\n')) return;
-    const ticked = before.filter((text, i) => Core.checked(id, `r${i}`));
-    const length = Math.max(before.length, after.length);
+  const tickedLines = ({ id, page }) => page.ready.filter((text, i) => Core.checked(id, `r${i}`));
+
+  function setTicks({ id, page }, ready, ticked) {
+    if (page.ready.join('\n') === ready.join('\n')) return;
+    const length = Math.max(page.ready.length, ready.length);
     for (let i = 0; i < length; i++) {
-      Core.check(id, `r${i}`, i < after.length && ticked.includes(after[i]));
+      Core.check(id, `r${i}`, i < ready.length && ticked.includes(ready[i]));
     }
   }
 
