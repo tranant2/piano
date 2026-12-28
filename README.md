@@ -2,10 +2,7 @@
 
 A piano practice app that shows a score marked by a teacher and plays any bars you choose, slowly if you like.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot.png" alt="The app in a browser: a piano score with a teacher's notes beside it, and a play bar with speed, hands and bar numbers.">
-</picture>
+<img src="docs/screenshot.png" alt="The app in a browser: a piano score with a teacher's notes beside it, and a play bar with speed, hands and bar numbers.">
 
 It runs in your browser. It needs no account and no internet once you have downloaded it.
 The name comes from its goal: to play Merry-Go-Round of Life from Howl's Moving Castle one day.
