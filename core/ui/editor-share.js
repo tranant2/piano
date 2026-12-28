@@ -17,16 +17,15 @@
     }
   }
 
-  async function openCopy() {
+  function openCopy() {
     const { session } = Editor;
     let text;
     try {
-      text = await Pages.forAI(session.id);
+      text = Pages.forAI(session.id);
     } catch (error) {
-      Core.emit('error', 'The text for the AI could not be made. Try again.');
+      Core.emit('error', error.message);
       return;
     }
-    if (Editor.session !== session) return;
     const body = Editor.openDialog('Copy for AI', '<p>An AI can write a first page for you. This copies the notes of the piece, '
       + 'with instructions. When you paste it, the notes of the piece are sent to that AI service.</p>'
       + '<ol><li>Copy the text.</li><li>Paste it into any AI and send it.</li>'
@@ -50,17 +49,6 @@
   }
 
   /* ---- paste a page ---- */
-
-  const isFence = line => /^\s*(```|~~~)/.test(line);
-
-  /* AI answers often stand between ``` lines. When the page reader calls those wrong, they are emptied.
-     The lines stay in place, so the numbers of other wrong lines are still right. */
-  function readPage(text, lastBar) {
-    const lines = text.split(/\r\n|\r|\n/);
-    const result = Pages.fromText(text, lastBar);
-    if (!result.errors.some(({ line }) => isFence(lines[line - 1] || ''))) return result;
-    return Pages.fromText(lines.map(line => isFence(line) ? '' : line).join('\n'), lastBar);
-  }
 
   const LISTS = [
     ['parts', 'Parts', ([bar, name]) => `From bar ${bar}: ${name}`],
@@ -117,7 +105,7 @@
       result.innerHTML = '';
     };
     $('[data-check]', body).onclick = () => {
-      const { page, errors } = readPage(textarea.value, session.lastBar);
+      const { page, errors } = Pages.fromText(textarea.value, session.lastBar);
       const complete = Editor.rules.complete(page);
       result.innerHTML = resultHtml(complete, errors, textarea.value);
       result.focus();
@@ -153,16 +141,16 @@
       + '<button type="button" data-close>Close</button></div>');
     const button = $('[data-save]', body);
     button.focus();
-    button.onclick = async () => {
+    button.onclick = () => {
       const result = $('.ed-result', body);
       try {
-        await Pages.export(id);
+        Pages.export(id);
         result.textContent = 'Saved. Look in your downloads.';
       } catch (error) {
-        result.textContent = 'The file could not be saved. Try again.';
+        result.textContent = error.message;
       }
     };
   }
 
-  Object.assign(Editor, { openCopy, openPaste, openExport, readPage, usePage });
+  Object.assign(Editor, { openCopy, openPaste, openExport, usePage });
 })();

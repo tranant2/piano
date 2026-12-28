@@ -162,12 +162,25 @@
     await redraw();
   }
 
+  /* The page is stored as text. A few words cannot be read back from it, such as a part called "-16 bars".
+     Pages.save refuses them, and then nothing may change here either. Gives a sentence, or ''. */
+  function mistakeIn(page, lastBar) {
+    const { errors } = Pages.fromText(Pages.toText(page), lastBar);
+    return errors.length ? errors[0].message : '';
+  }
+
   /* Changes the page, saves it, and keeps the old one for Undo. change can hold page, t and by. */
   function commit(change, message) {
     const { session } = Editor;
+    const mistake = change.page ? mistakeIn(change.page, session.lastBar) : '';
+    if (mistake) {
+      session.message = `Nothing changed. ${mistake}`;
+      Editor.drawToolbar();
+      return Promise.resolve(false);
+    }
     session.undo = snapshot(session);
     session.message = message;
-    return apply(session, { ...snapshot(session), ...change });
+    return apply(session, { ...snapshot(session), ...change }).then(() => true);
   }
 
   function undo() {

@@ -1,5 +1,5 @@
-/* Tests of the editor in core/ui/editor*.js, without a design. Pages and the store are small stand-ins here,
-   so that saving can fail on purpose. The real ones have their own tests. */
+/* Tests of the editor in core/ui/editor*.js, without a design. Only the store is a stand-in,
+   so that saving can fail on purpose. */
 (() => {
   const here = document.currentScript.src;
   const FILES = ['editor', 'editor-rules', 'editor-dialog', 'editor-toolbar', 'editor-bars', 'editor-notes', 'editor-share', 'editor-start'];
@@ -24,39 +24,23 @@
     }
     const drawn = notes.map((_, i) => `<g class="n" data-i="${i}"><circle cx="${i * 10 + 10}" cy="10" r="1"/></g>`);
     const svg = `<svg viewBox="0 0 100 20"><g>${drawn.join('')}</g></svg>`;
-    return { t: 'Test', by: 'Me', data: { notes, len: BARS, geo, pagesvg: [svg], own: [[0]], defs: '', meta: {} } };
+    return { t: 'Test', by: 'Me', data: { notes, len: BARS, geo, pagesvg: [svg], own: [[0]], defs: '', meta: { key: 'C major', beat: '4 beats' } } };
   }
 
-  /* Reads only "spot 1-2 R | t | w | d" and "part 1 Name", and calls every other line wrong. */
-  function fromText(text, lastBar) {
-    const page = emptyPage();
-    const errors = [];
-    text.split('\n').forEach((line, i) => {
-      const spotLine = line.match(/^spot (\d+)-(\d+) R \| (.*) \| (.*) \| (.*)$/);
-      const partLine = line.match(/^part (\d+) (.*)$/);
-      if (spotLine && +spotLine[2] <= lastBar) page.spots.push({ ...spot(+spotLine[1], +spotLine[2], spotLine[3]) });
-      else if (partLine) page.parts.push([+partLine[1], partLine[2]]);
-      else if (line.trim()) errors.push({ line: i + 1, message: 'I do not know this line.' });
-    });
-    return { page, errors };
-  }
-
-  /* Runs with stand-ins, an own song that is open, and edit mode on. Puts everything back afterwards. */
+  /* Runs with a stand-in store, an own song that is open, and edit mode on. Puts everything back afterwards.
+     run gets saved: saved.page() is the page in the store, and saved.failing makes the store fail. */
   const editing = run => async () => {
-    const before = { Pages: window.Pages, store: Core.store, user: Core.state.user };
-    const saved = { page: emptyPage(), failing: false, count: 0 };
-    Core.store = { put: async () => { if (saved.failing) throw Error('full'); } };
-    window.Pages = {
-      get: () => saved.page,
-      fromText,
-      save: async (id, page) => {
+    const before = { store: Core.store, user: Core.state.user };
+    let stored = null;
+    const saved = { failing: false, page: () => Pages.fromText(stored.page, BARS).page };
+    Core.store = {
+      put: async (id, record) => {
         if (saved.failing) throw Error('full');
-        saved.page = page;
-        saved.count++;
+        stored = structuredClone(record);
       },
     };
     Core.state.user = { [ID]: songRecord() };
-    window.NOTES[ID] = { key: '', beat: '', start: 60, heart: '', form: [[1, BARS, 'Whole piece']], before: [], spots: [], steps: [], ready: [] };
+    Pages.register(ID);
     try {
       await Core.open(ID); // every test has a new record under the same id
       await Editor.edit(ID);
@@ -65,8 +49,9 @@
     } finally {
       Editor.stop();
       delete window.NOTES[ID];
+      delete window.STORY[ID];
+      delete window.TECH[ID];
       delete Core.state.saved.check[ID];
-      window.Pages = before.Pages;
       Core.store = before.store;
       Core.state.user = before.user;
     }
@@ -131,11 +116,11 @@
 
   test('editor: a change is saved and can be undone', editing(async saved => {
     await Editor.commit({ page: Editor.rules.addNote(Editor.session.page, 'spots', spot(1, 2)) }, 'Added.');
-    equal(saved.page.spots.length, 1);
+    equal(saved.page().spots.length, 1);
     await Editor.deleteNote('spots', 0);
-    equal(saved.page.spots.length, 0);
+    equal(saved.page().spots.length, 0);
     await Editor.undo();
-    equal(saved.page.spots.length, 1);
+    equal(saved.page().spots.length, 1);
     equal(Editor.session.undo, null);
   }));
 
@@ -144,28 +129,41 @@
     await Editor.commit({ page: Editor.rules.addNote(Editor.session.page, 'spots', spot(1, 2)) }, 'Added.');
     ok(Editor.session.problem.startsWith('Not saved'), Editor.session.problem);
     equal(document.querySelector('#ed-bar [data-ed=retry]').hidden, false);
-    equal(saved.page.spots.length, 0);
+    equal(Core.notes().spots.length, 1, 'the change can be seen');
     saved.failing = false;
     await Editor.retry();
     equal(Editor.session.problem, '');
-    equal(saved.page.spots.length, 1);
+    equal(saved.page().spots.length, 1);
   }));
 
   test('editor: pasting replaces the page, marks it as AI, and can be undone', editing(async saved => {
     await Editor.commit({ page: Editor.rules.addNote(Editor.session.page, 'spots', spot(1, 2, 'Mine')) }, 'Added.');
-    const { page, errors } = Editor.readPage('```\npart 3 Second\nspot 4-5 R | Theirs | w | d\n```', BARS);
-    equal(errors, []);
+    const { page, errors } = Pages.fromText('```\npart 3 Second\nspot 4-5 R | Theirs | w | d\n```', BARS);
+    equal(errors.map(error => error.line), [2], 'the first part is not at bar 1');
     await Editor.usePage(Editor.rules.complete(page));
-    equal(saved.page.spots.map(each => each.t), ['Theirs']);
-    equal(saved.page.parts, [[1, 'Second']], 'the first part covers bar 1');
-    equal([saved.page.ai, saved.page.key], [true, 'C major']);
+    equal(saved.page().spots.map(each => each.t), ['Theirs']);
+    equal(saved.page().parts, [[1, 'Second']], 'the first part covers bar 1');
+    equal([saved.page().ai, saved.page().key], [true, 'C major']);
     await Editor.undo();
-    equal([saved.page.spots[0].t, saved.page.ai], ['Mine', false]);
+    equal([saved.page().spots[0].t, saved.page().ai], ['Mine', false]);
   }));
 
-  test('editor: wrong lines keep their number, also behind a fence', editing(async () => {
-    const { errors } = Editor.readPage('```text\nHere is your page!\nspot 1-2 R | t | w | d\nspot 7-99 R | t | w | d\n```', BARS);
-    equal(errors.map(error => error.line), [2, 4]);
+  test('editor: the paste dialog lists wrong lines and changes nothing before the person agrees', editing(async () => {
+    Editor.openPaste();
+    const find = selector => document.querySelector(`.ed-dialog ${selector}`);
+    find('textarea').value = '```text\nHere is your page!\nspot 1-2 R | <b>t</b> | w | d\nspot 7-99 R | t | w | d\n```';
+    find('[data-check]').click();
+    const wrong = [...document.querySelectorAll('.ed-wrong b')].map(each => each.textContent);
+    equal(wrong, ['Line 2:', 'Line 4:']);
+    ok(find('.ed-preview').textContent.includes('Bars 1 to 2: <b>t</b>'));
+    equal(Editor.session.page.spots.length, 0);
+  }));
+
+  test('editor: words that the text format cannot hold change nothing, and the person is told', editing(async () => {
+    const { page } = Editor.session;
+    equal(await Editor.commit({ page: Editor.rules.addPart(page, 3, '- 5 bars') }, 'Added.'), false);
+    ok(Editor.session.message.startsWith('Nothing changed.'));
+    equal([Editor.session.page.parts, Editor.session.undo], [[], null]);
   }));
 
   test('editor: ticks follow their line in the checklist', editing(async () => {

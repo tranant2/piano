@@ -105,8 +105,8 @@
   /* moveFocus: the Edit button that was pressed is drawn again, so the keyboard goes to the new one. */
   async function saveNote(page, kind, note, message, moveFocus) {
     const { session } = Editor;
-    await Editor.commit({ page }, message);
-    if (Editor.session !== session) return;
+    const isChanged = await Editor.commit({ page }, message);
+    if (!isChanged || Editor.session !== session) return;
     session.waiting = false;
     const { layer, letter } = KINDS[kind];
     Editor.chooseBars(...Editor.rules.barsOf(kind, note));
@@ -134,8 +134,11 @@
       Editor.session.page[kind].forEach((note, i) => {
         const written = $(`.mn[data-i="${letter}${i}"]`);
         if (!written) return;
+        // a drill has its picture beside the words, and the buttons belong under the words
+        const row = $('.row2', written);
+        const words = row ? row.parentNode : written;
         const about = esc(`${name}: ${titleOf(kind, note)}`);
-        written.insertAdjacentHTML('beforeend', '<div class="ed-note">'
+        words.insertAdjacentHTML('beforeend', '<div class="ed-note">'
           + `<button type="button" data-ed-edit="${kind},${i}" aria-label="Edit ${about}">Edit</button>`
           + `<button type="button" data-ed-delete="${kind},${i}" aria-label="Delete ${about}">Delete</button></div>`);
       });
@@ -177,8 +180,9 @@
 
   async function startPart(bar, name) {
     const { session } = Editor;
-    await Editor.commit({ page: Editor.rules.addPart(session.page, bar, name) }, `Part “${name}” starts at bar ${bar}.`);
-    if (Editor.session !== session) return;
+    const page = Editor.rules.addPart(session.page, bar, name);
+    const isChanged = await Editor.commit({ page }, `Part “${name}” starts at bar ${bar}.`);
+    if (!isChanged || Editor.session !== session) return;
     session.waiting = false;
     Editor.chooseBars(bar, bar);
   }
