@@ -1,0 +1,135 @@
+/* Every colour of the app, once for the light look and once for the dark look.
+   The other style files use these names and never a fixed colour.
+   core/ui/theme.js decides which look is on: <html data-theme="light"> or <html data-theme="dark">. */
+
+:root {
+  color-scheme: light;
+
+  /* page */
+  --paper: #fff; /* the page, and anything that lies flat on it */
+  --card: #fff; /* windows and cards that float over the page */
+  --panel: #eceef1; /* quiet blocks, such as the parts on the map */
+  --shade: rgb(0 0 0/.5); /* covers the page behind a window */
+
+  /* text */
+  --text: #16181d; /* text, and the strong lines drawn with it */
+  --muted: #4c515c; /* small print */
+  --quiet: #5b616b; /* what goes wrong in a hard spot, before what to do */
+  --error: #a8221e; /* messages that something did not work */
+
+  /* lines */
+  --line: #d9dce2; /* thin borders */
+  --line-fold: #c3c7cf; /* above a block that folds open */
+  --line-off: #d3d6dc; /* under a layer button that is off */
+  --line-keys: #b9bdc6; /* the keys in the moving pictures */
+  --track: #e3e5ea; /* the empty part of a progress bar */
+  --faint: #7b818c; /* dots on the map, dotted bar lines */
+  --pencil: #454b55; /* rings around hard spots and their numbers */
+
+  /* buttons and the play bar */
+  --strong: #16181d; /* buttons that stand out, the chosen part, short messages */
+  --on-strong: #fff; /* text on them */
+  --on-strong-muted: #d9dce2; /* small print on them */
+  --on-strong-dot: #ffd34d; /* dots on the chosen part */
+  --bar: #16181d; /* the play bar */
+  --on-bar: #fff; /* text on it; a chosen button there has these two the other way round */
+  --accent: #ffd34d; /* yellow: Play, and what you are learning */
+  --on-accent: #16181d; /* text on yellow */
+  --focus: #ffd34d; /* the ring around what the keyboard is on */
+  --alarm: #8d1220; /* the error message over the page */
+  --on-alarm: #fff; /* text on it */
+
+  /* the kinds of notes */
+  --red: #cf2e2a; /* hard spots */
+  --sing: #1f49b6; /* make it sing */
+  --rub: #7b2a92; /* chords and theory */
+  --tec: #0d6b52; /* technique */
+  --tec-pale: #8fc3b3; /* the second voice in a moving picture */
+  --word: #2b4c9b; /* foreign words */
+  --on-mark: #fff; /* text on a block of one of these colours */
+  --tint-spot: #ffe9e6; /* pale backgrounds of the four layers */
+  --tint-sing: #e3eafd;
+  --tint-tech: #dff1ea;
+  --tint-chord: #f1e6f6;
+
+  /* in the music */
+  --hot: #cf2e2a; /* notes that sound now */
+  --zone: #ffe9a8; /* behind the chosen bars */
+  --glow: #cbd9ff; /* behind bars that should sing */
+  --glow-blend: multiply; /* how that colour mixes with the notes */
+  --go: #ffb000; /* the dot that moves in the pictures */
+  --chord-home: #e7d3f0; /* the chord of the key */
+  --on-chord: #4f1562; /* names of chords that do not pull */
+  --chord-line: #b78cc6; /* border around a chord away from home */
+
+  /* the small keyboard: white keys stay white and black keys stay black */
+  --key-white: #fff;
+  --key-black: #16181d;
+  --key-on: #d9a8ea; /* a white key in the chord */
+  --key-on-black: #a24fbb; /* a black key in the chord */
+}
+
+/* Only on a screen: a printed page is always light. */
+@media screen {
+  :root[data-theme=dark] {
+    color-scheme: dark;
+
+    --paper: #1f1b17;
+    --card: #2b2620;
+    --panel: #302a23;
+    --shade: rgb(0 0 0/.6);
+
+    --text: #ece4d5;
+    --muted: #b9ae9d;
+    --quiet: #b9ae9d;
+    --error: #ff9c8e;
+
+    --line: #4d463b;
+    --line-fold: #5c5447;
+    --line-off: #7a705f;
+    --line-keys: #7d7364;
+    --track: #443d33;
+    --faint: #9b907f;
+    --pencil: #c9bfae;
+
+    --strong: #e6dcc8;
+    --on-strong: #211d18;
+    --on-strong-muted: #5a5040;
+    --on-strong-dot: #8a5a00;
+    --bar: #332d26;
+    --on-bar: #f0e8d9;
+    --accent: #f2c84b;
+    --on-accent: #211d18;
+    --focus: #ffd34d;
+    --alarm: #9c2733;
+    --on-alarm: #fff;
+
+    --red: #f5897a;
+    --sing: #9fb9f7;
+    --rub: #d6a8e6;
+    --tec: #7ecab0;
+    --tec-pale: #4f8a76;
+    --word: #a9bff5;
+    --on-mark: #211d18;
+    --tint-spot: #47281f;
+    --tint-sing: #2a3350;
+    --tint-tech: #213f35;
+    --tint-chord: #3e2c47;
+
+    --hot: #ff6b5c;
+    --hot-turned: #0094a3; /* the exact opposite of --hot, for pictures that are turned around */
+    --word-turned: #56400a; /* the exact opposite of --word */
+    --zone: #574817;
+    --glow: #34467a;
+    --glow-blend: screen;
+    --go: #ffb000;
+    --chord-home: #553a61;
+    --on-chord: #efd9f6;
+    --chord-line: #9a78a8;
+
+    --key-white: #f3ecdf;
+    --key-black: #16181d;
+    --key-on: #d9a8ea;
+    --key-on-black: #93409f;
+  }
+}
