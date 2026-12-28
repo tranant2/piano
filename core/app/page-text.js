@@ -340,7 +340,8 @@
     while (i < rows.length) {
       const [bar, earlier, text] = rows[i];
       let more = 0;
-      while (earlier && rows[i + more + 1] && rows[i + more + 1][1] === earlier + more + 1) more++;
+      const goesOn = next => next && next[0] === bar + more + 1 && next[1] === earlier + more + 1;
+      while (earlier && goesOn(rows[i + more + 1])) more++;
       if (!earlier) lines.push(`${bar} ${text}`);
       else if (!more) lines.push(`${bar} =${earlier}`);
       else lines.push(`${bar}-${bar + more} =${earlier}-${earlier + more}`);
@@ -439,7 +440,7 @@ RULES
 - Use only facts you can see in the notes below. Fingerings, note lengths, rests, pedal and loudness are not listed: do not say they are printed. Never invent fingerings, history or sources.
 - Name bars exactly, and look at each bar again before you name it. The last bar is ${lastBar}.
 - In texts write "F sharp", not "F#".
-- Write ${amounts(lastBar)}. Choose the bars that are really hard.
+- Write ${amounts(lastBar)}. Choose the bars that are really hard, from the whole piece. Write about music that returns only once.
 - Answer with only the page, in one code block.
 
 FORMAT
@@ -468,11 +469,14 @@ Modes: ${listed(Object.keys(MODES), MODES)}.`;
     return value ? `, each one ${NOTE_VALUES[value]} note` : '';
   }
 
+  /* Not the number of bars: a built-in piece may leave a number out, where the printed score does. */
+  const lastBarOf = song => song.geo.at(-1)[0];
+
   function aboutPiece(song, beat) {
     const facts = [`Title: ${tidy(song.title)}`];
     if (song.composer) facts.push(`Composer: ${tidy(song.composer)}`);
     if (song.bpm) facts.push(`Tempo: ${song.bpm} ${song.unit || 'quarter'} notes a minute`);
-    facts.push(`Bars: 1 to ${song.geo.length}`);
+    facts.push(`Bars: 1 to ${lastBarOf(song)}`);
     facts.push(`Beats in a bar: ${beat.count}${beatValue(song, beat)}`);
     const first = ['ai yes', 'key ' + (tidy(song.key) || '(work it out)'), 'beat ' + (tidy(song.beat) || beat.count + ' beats')];
     return `${facts.join('\n')}\nBegin the page with these lines:\n${first.join('\n')}`;
@@ -487,7 +491,7 @@ Modes: ${listed(Object.keys(MODES), MODES)}.`;
   function forAI(id) {
     const song = songForAI(id);
     const beat = beatOf(song, song.beat);
-    return `${instructions(song.geo.length)}\n\nTHE PIECE\n${aboutPiece(song, beat)}\n\nNOTES\n${LEGEND}\n${notesText(song, song.key, beat)}\n`;
+    return `${instructions(lastBarOf(song))}\n\nTHE PIECE\n${aboutPiece(song, beat)}\n\nNOTES\n${LEGEND}\n${notesText(song, song.key, beat)}\n`;
   }
 
   window.Pages = {toText, fromText, forAI};

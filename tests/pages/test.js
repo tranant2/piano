@@ -69,6 +69,7 @@ ready The end is quiet.
   async function withSongs(run) {
     const before = Object.keys(Core.state.user);
     const {put} = Core.store;
+    const contents = [NOTES, STORY, TECH].map(content => [content, {...content}]);
     try {
       await run();
     } finally {
@@ -76,8 +77,11 @@ ready The end is quiet.
       for (const id of Object.keys(Core.state.user).filter(other => !before.includes(other))) {
         await Core.store.remove(id);
         delete Core.state.user[id];
-        [NOTES, STORY, TECH].forEach(content => delete content[id]);
       }
+      contents.forEach(([content, was]) => {
+        Object.keys(content).forEach(id => delete content[id]);
+        Object.assign(content, was);
+      });
     }
   }
 
@@ -560,6 +564,8 @@ ready The end is quiet.
         return Array.from({length: (last || first) - first + 1}, (_, i) => +first + i);
       });
       equal(numbers, geo.map(bar => bar[0]), id);
+      ok(text.includes(`Bars: 1 to ${geo.at(-1)[0]}\n`), 'the number of the last bar');
+      ok(text.includes(`\nai yes\nkey ${NOTES[id].key}\nbeat ${NOTES[id].beat}\n`), 'the first lines');
     }
     await Core.open('waltzam');
     ok(notesOf(Pages.forAI('waltzam')).startsWith('pickup R 3:E4\n1 R 1:A4 1.5:B4 2:C5 3:C5 L 1:A1 2:A3+C4+E4 3:A3+C4+E4\n'), 'the waltz');
