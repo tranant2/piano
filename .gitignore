@@ -7,7 +7,6 @@
 previous.html
 # clutter
 _to_delete/
-older/
 .DS_Store
 __pycache__/
 # separate working copies for building several things at once

@@ -1,11 +1,6 @@
 The fonts in core/fonts.css, with the copyright lines from the font files:
 
-Anybody: Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody)
-Figtree: Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
-Gloock: Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock)
-Hanken Grotesk: Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 Libre Baskerville: Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville)
-Overpass: Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
 Patrick Hand: Copyright (c) 2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

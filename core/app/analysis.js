@@ -1,4 +1,4 @@
-/* What the notes themselves tell: which bars come back, and how busy each bar is. */
+/* What the notes themselves tell: which bars come back. */
 (() => {
   const {state} = Core;
 
@@ -77,46 +77,5 @@
 
   /* ---- how busy each bar is: notes per beat of time, plus big jumps in one hand ---- */
 
-  /* Pieces of time as [start, end, bar]. A score without bars is cut every two seconds. */
-  function timeSlices() {
-    const {geo, all: [start, end]} = state.piece;
-    if (geo) return geo.map((bar, index) => [bar[1], Core.barEnd(index), bar[0]]);
-    return Array.from({length: Math.ceil((end - start) / 2)}, (_, i) => {
-      const from = start + i * 2;
-      return [from, Math.min(end, from + 2), 0];
-    });
-  }
-
-  /* The size of the big, quick jumps inside each hand, in octaves. */
-  function jumps(notes) {
-    let sum = 0;
-    for (const hand of [0, 1]) {
-      const own = notes.filter(note => note[3] === hand);
-      for (let i = 1; i < own.length; i++) {
-        const distance = Math.abs(own[i][2] - own[i - 1][2]);
-        const time = own[i][0] - own[i - 1][0];
-        if (distance > 9 && time > .03 && time < .9) sum += distance / 12;
-      }
-    }
-    return sum;
-  }
-
-  /* [{t, e, bar, v}]: start, end, bar number, and v from 0 (calm) to 1 (busiest). */
-  function effort() {
-    const piece = state.piece;
-    if (!piece) return [];
-    if (piece.effort) return piece.effort;
-
-    const slices = timeSlices();
-    const values = slices.map(([start, end]) => {
-      const notes = piece.notes.filter(note => note[4] && note[0] >= start - .02 && note[0] < end - .02);
-      return (notes.length + jumps(notes) * 2) / Math.max(.5, end - start);
-    });
-    // measured against a very busy bar, not the busiest, so one wild bar does not make the rest look calm
-    const busy = [...values].sort((a, b) => a - b)[Math.floor(values.length * .97)] || 1;
-    piece.effort = slices.map(([t, e, bar], i) => ({t, e, bar, v: Math.min(1, values[i] / busy)}));
-    return piece.effort;
-  }
-
-  Object.assign(Core, {repeats, effort});
+  Object.assign(Core, {repeats});
 })();

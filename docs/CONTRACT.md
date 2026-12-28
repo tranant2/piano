@@ -29,7 +29,7 @@ Files may call each other's `Core.*` functions when they run, never while they l
 `Core.state` holds everything that changes: `piece`, `song`, `opt`, `pos`, `playing`, `spotIx`, `saved` (what is in `localStorage` under `howl`), `user` (own songs by id) and what the score needs. Only `core/app/*` writes to it.
 
 These public names stay as they are:
-`$ esc on emit off all status HAS mark checked check pref open mount tone repeats drill endDrill snips range bends stretch where excerpt boxes barAt bars spot whole part set toggle start stop seek effort barTime addFile removeFile loadUser notes`, and the read-only `song piece opt playing pos spotIx last`.
+`$ esc on emit off all status HAS mark checked check pref open mount tone repeats drill endDrill range bends where boxes barAt bars spot whole part set toggle start stop seek barTime addFile removeFile loadUser notes`, and the read-only `song piece opt playing pos spotIx last`.
 
 Events: `opening song score options region play tick note drill list check error`.
 

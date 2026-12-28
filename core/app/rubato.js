@@ -53,8 +53,5 @@
     return sum;
   }
 
-  /* Above 0 = taking time, below 0 = giving it back. */
-  const stretch = time => (late(time + .06, 0) - late(time - .06, 0)) / .12;
-
-  Object.assign(Core, {bends, late, stretch});
+  Object.assign(Core, {bends, late});
 })();

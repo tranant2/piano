@@ -141,5 +141,5 @@ The folders `music/` and `scores/` are for private files. Git ignores them, and 
 
 - The app: [Apache License 2.0](LICENSE).
 - [Verovio](https://www.verovio.org/), which draws imported scores: LGPL-3.0. It is unchanged in `vendor/verovio`, with its licence texts and a link to its source code.
-- The fonts in `core/fonts.css`: [SIL Open Font License](core/fonts-license.txt). They are Anybody, Figtree, Gloock, Hanken Grotesk, Libre Baskerville, Overpass and Patrick Hand, by their own authors.
+- The fonts in `core/fonts.css`: [SIL Open Font License](core/fonts-license.txt). They are Libre Baskerville and Patrick Hand, by their own authors.
 - The sources of the piano sounds in `core/sounds.js` and of the engravings in `core/scores` are not recorded here yet.

@@ -36,7 +36,6 @@
     element.innerHTML = piece.html;
     if (split && piece.geo) cutIntoLines(element);
     element.onclick = tap;
-    piece.cutNotes = null;
     piece.scoreNotes = [];
     collectNotes(element, piece.scoreNotes);
 
@@ -134,88 +133,6 @@
     });
   }
 
-  /* ---- cut-outs ---- */
-
-  /* The page as html, but showing only this part of it. */
-  function pageWithView(page, x, y, width, height) {
-    return state.piece.pages[page].replace(/viewBox="[^"]+"/, `viewBox="${x} ${y} ${width} ${height}"`);
-  }
-
-  /* A cut-out of the score showing only the lines that hold bars from to to. */
-  function excerpt(element, from, to) {
-    const piece = state.piece;
-    element.innerHTML = '';
-    if (!piece || !piece.geo) return;
-
-    Core.boxes(from, to).forEach(box => {
-      const [left, , width] = box.vb;
-      const cut = document.createElement('div');
-      cut.className = 'cut';
-      cut.innerHTML = pageWithView(box.page, left, box.y0, width, (box.y1 - box.y0).toFixed(1));
-      const svg = $('svg', cut);
-      svg.prepend(svgElement('rect', {
-        x: box.x0,
-        y: box.y0 + .4,
-        width: box.x1 - box.x0,
-        height: box.y1 - box.y0 - .8,
-        class: 'zone',
-      }));
-
-      // drop notes outside this line to keep it light
-      const lineBars = piece.geo.filter(bar => bar[2] === box.page && bar[7] === box.sys);
-      const start = lineBars[0][1] - .02;
-      const next = piece.geo[piece.geo.indexOf(lineBars[lineBars.length - 1]) + 1];
-      const end = next ? next[1] : 1e9;
-      svg.querySelectorAll('.n').forEach(note => {
-        const time = piece.notes[note.dataset.i][0];
-        if (time < start || time >= end + .02) note.remove();
-      });
-
-      element.append(cut);
-      cut.scrollLeft = (box.x0 - left) / width * cut.scrollWidth - 20;
-    });
-
-    piece.cutNotes = [];
-    collectNotes(element, piece.cutNotes);
-    element.onclick = event => {
-      const time = tappedTime(event);
-      if (time !== null) Core.start(time);
-    };
-  }
-
-  /* Only the chosen bars, cut out of the score at one common size.
-     list = [[element, from, to], ...] */
-  function snips(list) {
-    const piece = state.piece;
-    state.score = null;
-    piece.scoreNotes = null;
-    piece.cutNotes = [];
-    if (!piece.geo) return;
-
-    list.forEach(([element, from, to]) => {
-      element.innerHTML = Core.boxes(from, to).map(box => {
-        // the first bar of a line keeps its clef and key
-        const firstOfLine = piece.geo.find(bar => bar[2] === box.page && bar[7] === box.sys);
-        const x0 = firstOfLine && firstOfLine[3] >= box.x0 - .1 ? 2 : box.x0;
-        const width = (box.x1 - x0 + 1.5).toFixed(1);
-        const svg = pageWithView(box.page, (x0 - 1).toFixed(1), box.y0, width, (box.y1 - box.y0).toFixed(1));
-        return `<div class="snip" style="--mm:${width}">${svg}</div>`;
-      }).join('');
-
-      const start = Core.barTime(from) - .35;
-      const end = Core.barTime(to + 1) + .02;
-      element.querySelectorAll('.n').forEach(note => {
-        const time = piece.notes[note.dataset.i][0];
-        if (time < start || time > end) note.remove();
-      });
-      collectNotes(element, piece.cutNotes);
-      element.onclick = event => {
-        const time = tappedTime(event);
-        if (time !== null) Core.playFrom(time);
-      };
-    });
-  }
-
   /* ---- lighting the notes that sound ---- */
 
   /* Lights a note and returns the elements to give to unlightNote later.
@@ -244,10 +161,7 @@
       return [dot];
     }
 
-    const elements = [
-      ...((piece.scoreNotes && piece.scoreNotes[index]) || []),
-      ...((piece.cutNotes && piece.cutNotes[index]) || []),
-    ];
+    const elements = (piece.scoreNotes && piece.scoreNotes[index]) || [];
     elements.forEach(element => element.classList.add('hot'));
     return elements;
   }
@@ -400,5 +314,5 @@
     if (nearest) Core.playFrom(nearest[0]);
   }
 
-  Object.assign(Core, {mount, excerpt, snips, lightNote, unlightNote, showNote});
+  Object.assign(Core, {mount, lightNote, unlightNote, showNote});
 })();

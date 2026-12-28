@@ -60,7 +60,6 @@ async id => {
   out.text = hash(paper.textContent);
   out.html = hash(paper.innerHTML);
   out.counts = Object.fromEntries(['*', '.line', '.sheet', '.n', '.mn', '.ring', '.chord', '.word', '.same', '.glow', '.under'].map(s => [s, count(s)]));
-  out.effort = hash(JSON.stringify(Core.effort()));
   out.repeats = Core.repeats();
   out.bends = Core.bends();
   const play = async (rounds) => {

@@ -82,7 +82,7 @@ input[type=file] {
   position: relative;
 }
 
-.sheet svg, .cut svg {
+.sheet svg {
   display: block;
   width: 100%;
   height: auto;
@@ -154,11 +154,11 @@ input[type=file] {
 
 /* on a phone the score stays large and slides sideways */
 @media (max-width: 640px) {
-  .score, .cut {
+  .score {
     overflow-x: auto;
   }
 
-  .score .sheet, .cut svg {
+  .score .sheet {
     width: 680px;
     max-width: none;
   }

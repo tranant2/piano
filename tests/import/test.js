@@ -482,7 +482,7 @@
     const box = document.createElement('div');
     box.style.width = '1000px';
     /* the app may add the symbols itself; twice does no harm, because they are the same */
-    box.innerHTML = `<svg width="0" height="0"><defs>${data.defs}</defs></svg><div class="score"></div><div class="cutout"></div>`;
+    box.innerHTML = `<svg width="0" height="0"><defs>${data.defs}</defs></svg><div class="score"></div>`;
     document.body.append(box);
     try {
       await putSong(id, {t: 'Test', by: '', data});
@@ -513,12 +513,6 @@
         });
       });
       equal(Core.boxes(1, 40).length, lines.length);
-      const cutout = box.querySelector('.cutout');
-      Core.excerpt(cutout, 1, 2);
-      const inCutout = [...cutout.querySelectorAll('.n')].map(element => element.dataset.i);
-      const inLine = [...lines[0].querySelectorAll('.n')].map(element => element.dataset.i);
-      ok(inLine.every(i => inCutout.includes(i)), 'a cut-out holds its whole line');
-      ok(inCutout.length < data.notes.length / 2, 'and leaves the other lines out');
     } finally {
       box.remove();
       delete NOTES[id];
