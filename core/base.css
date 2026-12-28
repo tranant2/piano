@@ -59,6 +59,14 @@ input[type=file] {
   outline-offset: 2px;
 }
 
+/* browsers keep the light grey of an empty box, which is too weak in the dark */
+@media screen {
+  [data-theme=dark] ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -110,17 +118,24 @@ input[type=file] {
 }
 
 /* Pictures of a printed score are black on white. In the dark they are turned around;
-   "screen" then lets the dark paper through where the picture is black, so no box is seen.
-   The mixing stays inside the page or line, and the red dots are not part of it. */
+   "screen" then lets the dark paper through where the picture is black, so no box is seen. */
 @media screen {
-  [data-theme=dark] .sheet:has(> img), [data-theme=dark] .line>svg:has(> image) {
+  [data-theme=dark] .sheet:has(> img) {
     background: var(--paper);
     isolation: isolate;
   }
 
-  [data-theme=dark] .sheet img, [data-theme=dark] .line>svg image {
-    filter: invert(1) sepia(.25) brightness(.92);
+  [data-theme=dark] .sheet img, [data-theme=dark] .line>svg:has(> image) {
+    filter: invert(1);
     mix-blend-mode: screen;
+    opacity: .92;
+  }
+
+  /* Safari can only turn a whole drawing around, not the picture inside it.
+     So the dots and word marks in it start with the opposite colour, and come out right. */
+  [data-theme=dark] .line>svg:has(> image) {
+    --hot: var(--hot-turned);
+    --word: var(--word-turned);
   }
 
   /* The staff drawn from a MIDI file has its light colours in the drawing itself. */
@@ -415,8 +430,8 @@ label.add:focus-within {
   left: 50%;
   top: 60px;
   transform: translateX(-50%);
-  background: var(--bar);
-  color: var(--on-bar);
+  background: var(--strong);
+  color: var(--on-strong);
   padding: 10px 18px;
   border-radius: 4px;
   font: 16px/1.3 system-ui, sans-serif;

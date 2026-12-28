@@ -765,6 +765,7 @@ button.w:focus-visible {
 }
 
 .glossary input {
+  background: var(--card);
   font: 16px "Libre Baskerville", serif;
   border: 1.5px solid var(--text);
   border-radius: 4px;

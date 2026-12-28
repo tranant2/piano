@@ -27,11 +27,11 @@
   --pencil: #454b55; /* rings around hard spots and their numbers */
 
   /* buttons and the play bar */
-  --strong: #16181d; /* buttons that stand out, and the chosen part */
+  --strong: #16181d; /* buttons that stand out, the chosen part, short messages */
   --on-strong: #fff; /* text on them */
   --on-strong-muted: #d9dce2; /* small print on them */
   --on-strong-dot: #ffd34d; /* dots on the chosen part */
-  --bar: #16181d; /* the play bar and short messages */
+  --bar: #16181d; /* the play bar */
   --on-bar: #fff; /* text on it; a chosen button there has these two the other way round */
   --accent: #ffd34d; /* yellow: Play, and what you are learning */
   --on-accent: #16181d; /* text on yellow */
@@ -86,7 +86,7 @@
 
     --line: #4d463b;
     --line-fold: #5c5447;
-    --line-off: #5c5447;
+    --line-off: #7a705f;
     --line-keys: #7d7364;
     --track: #443d33;
     --faint: #9b907f;
@@ -117,8 +117,10 @@
     --tint-chord: #3e2c47;
 
     --hot: #ff6b5c;
+    --hot-turned: #0094a3; /* the exact opposite of --hot, for pictures that are turned around */
+    --word-turned: #56400a; /* the exact opposite of --word */
     --zone: #574817;
-    --glow: #5a78cc;
+    --glow: #34467a;
     --glow-blend: screen;
     --go: #ffb000;
     --chord-home: #553a61;
