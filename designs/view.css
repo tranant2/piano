@@ -50,6 +50,19 @@
   max-width: 340px;
 }
 
+/* a low window, such as a phone on its side: a line of music needs the height more */
+@media (max-height: 620px) {
+  .sheets {
+    position: static;
+  }
+}
+
+@media (max-height: 500px) {
+  .map {
+    position: static;
+  }
+}
+
 /* the whole score on one page: nothing sticks to the top, so the lines can stand closer */
 .paper:not(:has(.map)) .pstart:empty,
 .pfinish:empty {
@@ -198,6 +211,7 @@
 
 [data-bar=hide] .dock {
   left: auto;
+  width: 60px;
   right: max(14px, env(safe-area-inset-right));
   bottom: calc(14px + var(--toolbar, 0px) + env(safe-area-inset-bottom));
 }

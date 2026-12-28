@@ -65,7 +65,7 @@
   };
 
   async function editPage(id) {
-    if (!Core.song || Core.song.id != id) await Core.open(id);
+    await Home.openSong(id);
     editor().edit(id);
   }
 

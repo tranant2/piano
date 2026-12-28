@@ -178,12 +178,13 @@
     let notes = null; // null for a piece without known bars
     let choosing = false; // true while a tap on the map changes the bars, so "region" does not answer to it
 
-    const heightOf = selector => {
+    // In a low window they scroll away with the page, and then they cover nothing.
+    const stickyHeight = selector => {
       const el = $(selector, paper);
-      return el ? el.offsetHeight : 0;
+      return el && getComputedStyle(el).position == 'sticky' ? el.offsetHeight : 0;
     };
     /* what sticks to the top of the window, over the score */
-    const coveredAtTop = () => UI.bar() + 14 + heightOf('.map') + heightOf('.sheets');
+    const coveredAtTop = () => UI.bar() + 14 + stickyHeight('.map') + stickyHeight('.sheets');
     const coveredAtBottom = () => covered($('.score', paper));
 
     const markOnMap = () => {

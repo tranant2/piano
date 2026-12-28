@@ -3,8 +3,7 @@
 (() => {
   const { $, esc } = Core;
 
-  const NO_NOTES = 'Teacher\'s notes are written for the classical pieces only, so far. '
-    + 'You can still play this one, slow it down and practice one hand.';
+  const NO_NOTES = 'This song has no teacher\'s notes. You can still play it, slow it down and practice one hand.';
 
   const paragraph = (title, text) => `<p><b>${esc(title)}</b>${esc(text)}</p>`;
 
@@ -132,5 +131,5 @@
     if (event.target.closest('[data-habits]')) Home.open('habits');
   });
 
-  Object.assign(UI, { head, about, before, end, checks, progText, foot, midiBox, nonotes: NO_NOTES });
+  Object.assign(UI, { head, about, before, end, checks, progText, foot, midiBox });
 })();

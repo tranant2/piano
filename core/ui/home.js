@@ -184,6 +184,7 @@
 
   /* Back to the song that is already open, at the same place */
   function close() {
+    if (!isShown) return;
     wanted = Core.song.id;
     show(false);
     onClose();
@@ -191,6 +192,7 @@
     remember({ song: Core.song.id });
   }
 
+  /* Shows the page of a song, also when it is already open behind Home */
   const openSong = id => {
     if (Core.song && Core.song.id == id) {
       close();
@@ -279,5 +281,5 @@
     if (isShown && event.code == 'Space') event.stopPropagation();
   }, true);
 
-  window.Home = { open, mount, isOpen: () => isShown };
+  window.Home = { open, openSong, mount, isOpen: () => isShown };
 })();
