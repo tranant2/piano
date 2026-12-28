@@ -118,11 +118,15 @@ Files from other people may hold scripts. The importer and `Pages.clean` share o
 
 `Editor.start()` opens the screen to make a page. `Editor.edit(id)` turns on editing for an own song. `Home.open()`, `Settings.open()`.
 
+`UI.refresh()` draws the open song again after its page changed, and keeps the chosen part, the scroll position and the chosen bars.
+The top bar has: Home, the song menu, the learn buttons, "Make your own page" (`Editor.start()`), "Edit page" for own songs with bars (`Editor.edit(id)`), and Settings.
+
 ## What is shown
 
 `View.on(name)` says whether a feature is shown. Names: `parts spots before ready sing tech chords words history same`.
 `View.set(name, value)`, `View.mode()` (`sheet simple advanced custom`), `View.setMode(mode)`. A change emits `view`. Saved with `Core.pref('view')`.
 `sheet` shows none. `simple` shows `parts spots before ready`. `advanced` shows all.
+`View.editing(true | false)` shows `parts spots before ready sing tech` while the editor is open, whatever the mode, and is not saved.
 Play bar place: `View.bar()` and `View.setBar('bottom' | 'side' | 'hide')`, saved as `Core.pref('bar')`.
 
 `Theme.get()` and `Theme.set('light' | 'dark')`, saved as `Core.pref('theme')`; the page shows it as `<html data-theme="dark">`. A change emits `theme`.
