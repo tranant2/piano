@@ -1,30 +1,52 @@
 THE ROAD TO HOWL'S: WHERE THINGS ARE
 
 OPEN IT
-On this Mac:     double-click "Open Piano Road Map.command".
-On your iPad:    double-click "Share with iPad.command" and type the address it shows into Safari.
-                 The iPad must be on the same Wi-Fi, and the window on the Mac must stay open.
-Without either:  open index.html in a browser. It works with no server and no internet.
+On a Mac:        double-click "Open Piano Road Map.command", or run start.sh in Terminal.
+On Windows:      double-click start.bat.
+On Linux:        run ./start.sh in a terminal.
+Tablet or phone: on a Mac, double-click "Share with iPad.command". On Windows run  start.bat --wifi
+                 and on Linux  ./start.sh --wifi . Then type the address it shows into the browser
+                 of the tablet or phone. It must be on the same Wi-Fi, and the window on the
+                 computer must stay open.
+Without these:   open index.html in a browser. It works with no server and no internet.
 
-CHANGE IT
+MAKE A PAGE FOR YOUR OWN SONG
+You do not need to change any file for this. See docs/MAKE-A-PAGE.md.
+
+CHANGE THE WORDS
+These files in core/ hold words, not code. They are safe to edit. Keep the quotes and commas.
+           notes.js      the teacher's notes
+           story.js      history, style, singing and rubato
+                         rub.start: 1 shows rubato on the Start page, 0 hides it
+           theory.js     chord names and theory tips
+           technique.js  the drills, and the stage of every song
+           words.js      the dictionary of foreign words
+Save the file and reload the page to see the change.
+
+CHANGE THE CODE
+Read docs/CONTRACT.md first. It says what each file does and what the others rely on.
+core/app/  Songs, saving, import, score and sound. No looks. core.js loads first.
+core/ui/   The pieces of the page: play bar, song menu, notes, word cards and more. ui.js loads first.
+core/      theme.css     the colours, light and dark
+           fonts.css     the fonts, stored inside the file
+           sounds.js     the piano sounds
+           where.js      where the words stand in the scores (made by a script)
+           scores/       the classical scores
 designs/   The page: layers.js + layers.css.
            pencil.css and lines.css are its paper, handwriting and map.
-core/      Shared by every design.
-           notes.js      the teacher's notes (plain words, safe to edit)
-           story.js      history, style, singing and rubato (safe to edit)
-                         rub.start: 1 shows rubato on the Start page, 0 hides it
-           theory.js     chord names and theory tips (safe to edit)
-           technique.js  the drills, and the stage of every song (safe to edit)
-           words.js      the dictionary of foreign words (safe to edit)
-           where.js      where the words stand in the scores (made by a script)
-           core.js       songs, sound, score, drills, saved choices
-           parts.js      play bar, song menu, notes, word cards, the map of parts
-           scores/       the classical scores
-music/     Your own songs, with notes.js in the same shape. Never goes to GitHub.
-scores/    Pictures of the scores you bought. Never goes to GitHub.
+vendor/    Other people's code. Leave it unchanged. verovio/ draws imported scores.
+serve.py   The small web server. start.sh and start.bat start it and open the browser.
 tools/     The scripts that made the app's files from PDF, LilyPond and MIDI files.
            The app does not need them.
-serve.py   The small web server.
+
+TEST IT
+tests/     Run this in the main folder after a change to the code:
+           uv run --with playwright python tests/run.py
+           Every line should start with "ok".
+
+PRIVATE FILES
+music/     Your own songs, with notes.js in the same shape. Never goes to GitHub.
+scores/    Pictures of the scores you bought. Never goes to GitHub.
 
 To try another design: copy layers.js and layers.css under a new name, change the id and name
 at the top of the .js file, and add both to index.html. A switch then appears by itself.
