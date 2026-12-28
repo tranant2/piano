@@ -1,9 +1,12 @@
 /* ONE PART OF THE PIECE AT A TIME: keeps long pieces short. The map, the pages behind it, and every tap on them.
-   A part is a number (its place in notes.form), 'start' or 'finish'. notes.form = [[first bar, last bar, name], ...] */
+   A part is a number (its place in notes.form), 'start' or 'finish'. notes.form = [[first bar, last bar, name], ...]
+   Without the map (parts switched off, or only one part and nothing around it) everything stands on one page:
+   then the part is 'all'. */
 (() => {
   const { $, esc, on } = Core;
 
   const inPart = (bar, [first, last]) => bar >= first && bar <= last;
+  const WHOLE = [1, 1e6]; // a "part" that holds every bar
 
   /* ---- buttons to choose a part ---- */
 
@@ -14,12 +17,12 @@
     return `<div class="parts"><button data-part="-1">All</button>${buttons.join('')}</div>`;
   }
 
-  /* the map: Start, every part of the music, Finish. A wider button is a longer part; a dot is a note from the teacher */
-  function map(notes) {
+  /* the map: Start, every part of the music, Finish. A wider button is a longer part; a dot is a note from the teacher.
+     order = the parts of this page, see partsOf */
+  function map(notes, order = ['start', 'finish']) {
     const noteBars = [
-      ...notes.spots.map(spot => spot.b[0]),
-      ...UI.songs().map(tip => tip[0]),
-      ...UI.rubs().map(mark => mark[0]),
+      ...(View.on('spots') ? notes.spots.map(spot => spot.b[0]) : []),
+      ...(View.on('sing') ? [...UI.songs(), ...UI.rubs()].map(tip => tip[0]) : []),
     ];
     const partButton = (part, i) => {
       const [first, last, name] = part;
@@ -31,15 +34,19 @@
         + `<b>${esc(name)}</b><small>${esc(first)} to ${esc(last)}</small>`
         + `<span class="dots" aria-hidden="true">${dots.join('')}</span></button>`;
     };
+    const hasChecklist = View.on('ready') && notes.ready.length;
+    const start = '<button data-go="start"><b>Start</b><small>Read first</small></button>';
+    const finish = '<button data-go="finish"><b>Finish</b>'
+      + `<small>${hasChecklist ? 'Checklist' : 'Read last'}</small></button>`;
     return '<nav class="map" aria-label="Parts of the piece">'
-      + '<button data-go="start"><b>Start</b><small>Read first</small></button>'
+      + (order.includes('start') ? start : '')
       + notes.form.map(partButton).join('')
-      + '<button data-go="finish"><b>Finish</b><small>Checklist</small></button></nav>';
+      + (order.includes('finish') ? finish : '')
+      + '</nav>';
   }
 
   /* Back and Next at the foot of the page */
-  function next(current, notes) {
-    const order = ['start', ...notes.form.keys(), 'finish'];
+  function next(current, notes, order) {
     const position = order.indexOf(current);
     const nameOf = part => ({ start: 'Start', finish: 'Finish' })[part] || notes.form[part][2];
     const button = (part, word, className) =>
@@ -125,30 +132,60 @@
 
   const remark = text => text ? `<p class="src">${esc(text)}</p>` : '';
 
-  function pageWithoutMap(song, piece) {
-    return UI.head(song, Core.notes()) + sections(piece)
-      + `<div class="score"></div>${remark(piece.note)}` + UI.habits();
+  /* What stands before and after the music. '' when there is nothing to say, or when it is switched off */
+  function startPage(song, notes) {
+    return UI.before(notes)
+      + (View.on('tech') ? UI.skills() : '')
+      + (View.on('words') ? UI.words2() : '')
+      + UI.about(song);
   }
 
-  function pageWithMap(song, piece, notes, extra) {
-    return UI.head(song, notes) + map(notes) + extra
-      + `<div class="pstart">${UI.before(notes)}${UI.skills()}${UI.words2()}${UI.about(song)}</div>`
+  /* The parts to walk through, in order. An empty list means: no map, everything on one page */
+  function partsOf(notes, start, finish) {
+    if (!View.on('parts')) return [];
+    const order = [...(start ? ['start'] : []), ...notes.form.keys(), ...(finish ? ['finish'] : [])];
+    return order.length > 1 ? order : [];
+  }
+
+  function pageWithoutBars(song, piece) {
+    return UI.head(song, Core.notes()) + (View.on('parts') ? sections(piece) : '')
+      + `<div class="score"></div>${remark(piece.note)}` + UI.foot();
+  }
+
+  function pageWithBars({ song, piece, notes, order, start, finish, extra }) {
+    return UI.head(song, notes) + (order.length ? map(notes, order) : '') + extra
+      + `<div class="pstart">${start}</div>`
       + `<div class="pmusic">${remark(SCORE_REMARKS[piece.note])}`
       + `${remark(song.id == 'gnoss1' && GNOSSIENNE_REMARK)}<div class="score"></div></div>`
-      + `<div class="pfinish">${UI.end(song, notes)}${UI.habits()}</div>`
-      + '<div class="turnbox"></div>';
+      + `<div class="pfinish">${finish}</div>`
+      + '<div class="turnbox"></div>' + UI.foot();
   }
 
-  /* a page with a map. Returns a function that draws a song.
-     fill(score, notes) draws on the music; after(current, part) runs when another part is shown;
-     extra is HTML that stays under the map */
-  function parted(root, paper, { fill, after, extra = '' }) {
-    let current = 'start';
+  /* The song as it is in the list now: its title may have changed since it was opened. */
+  function freshSong() {
+    return Core.all().find(song => song.id == Core.song.id) || Core.song;
+  }
+
+  /* a page with a map.
+     fill(score, notes) draws on the music; after(bars) runs when another part is shown, with [first, last] or null;
+     extra() gives the HTML that stays under the map; covered(score) = the pixels that the play bar hides below.
+     Returns draw(place) for a new song or a changed page, place() and restore(place) to keep the place in the
+     score while something changes, and goTo(bar). */
+  function parted(root, paper, { fill, after, covered = () => 0, extra = () => '' }) {
+    let current = 'all';
+    let order = [];
     let lines = [];
-    let notes = null; // null for a piece without a map
+    let notes = null; // null for a piece without known bars
     let choosing = false; // true while a tap on the map changes the bars, so "region" does not answer to it
 
-    const dockHeight = () => $('.dock', root).offsetHeight;
+    // In a low window they scroll away with the page, and then they cover nothing.
+    const stickyHeight = selector => {
+      const el = $(selector, paper);
+      return el && getComputedStyle(el).position == 'sticky' ? el.offsetHeight : 0;
+    };
+    /* what sticks to the top of the window, over the score */
+    const coveredAtTop = () => UI.bar() + 14 + stickyHeight('.map') + stickyHeight('.sheets');
+    const coveredAtBottom = () => covered($('.score', paper));
 
     const markOnMap = () => {
       paper.querySelectorAll('.map [data-go]').forEach(button => {
@@ -157,21 +194,28 @@
       });
     };
 
+    const barsShown = () => {
+      if (current == 'all') return WHOLE;
+      return typeof current == 'number' ? notes.form[current] : null;
+    };
+
     const show = (to, scroll) => {
       if (!notes) return;
       current = to;
-      const part = typeof current == 'number' ? notes.form[current] : null;
+      const bars = barsShown();
+      const isAll = current == 'all';
       markOnMap();
-      $('.pstart', paper).hidden = current != 'start';
-      $('.pfinish', paper).hidden = current != 'finish';
-      $('.pmusic', paper).hidden = !part;
-      $('.turnbox', paper).innerHTML = next(current, notes);
-      paper.classList.toggle('inmusic', !!part);
-      if (part) showLines(paper, lines, notes, part);
-      if (after) after(current, part);
+      $('.pstart', paper).hidden = current != 'start' && !isAll;
+      $('.pfinish', paper).hidden = current != 'finish' && !isAll;
+      $('.pmusic', paper).hidden = !bars;
+      $('.turnbox', paper).innerHTML = isAll ? '' : next(current, notes, order);
+      paper.classList.toggle('inmusic', !!bars);
+      if (bars) showLines(paper, lines, notes, bars);
+      if (after) after(bars);
 
       const mapBar = $('.map', paper);
-      paper.style.setProperty('--map', `${mapBar.offsetHeight}px`);
+      paper.style.setProperty('--map', `${mapBar ? mapBar.offsetHeight : 0}px`);
+      if (!mapBar) return;
       if (scroll) {
         // The map sticks to the top, so its own place is only known after going up.
         scrollTo(0, 0);
@@ -182,18 +226,124 @@
       if (chosen && mapBar.scrollWidth > mapBar.clientWidth) mapBar.scrollLeft = chosen.offsetLeft - 60;
     };
 
+    const partWith = bar => Math.max(0, notes.form.findIndex(each => inPart(bar, each)));
+
     const showPartOf = time => {
       const bar = Core.barAt(time);
-      if (!bar) return;
-      const part = Math.max(0, notes.form.findIndex(each => inPart(bar[0], each)));
+      if (!bar || current == 'all') return;
+      const part = partWith(bar[0]);
       if (part !== current) show(part, true);
     };
 
-    root.addEventListener('click', event => {
-      const button = event.target.closest('[data-go]');
-      if (!button) return;
-      const { go } = button.dataset;
-      const to = isNaN(go) ? go : +go;
+    /* ---- keeping the place ---- */
+
+    /* The bar that matters most now: the one that sounds, or the first of the chosen bars. null = none is chosen */
+    const importantBar = () => {
+      const { piece } = Core;
+      if (Core.playing) return Core.barAt(Core.pos)[0];
+      const isWhole = piece.a == piece.all[0] && piece.b == piece.all[1];
+      return isWhole ? null : Core.range()[0];
+    };
+
+    /* The line of music to hold on to: with the important bar, or the first one that is not cut off, or any in sight */
+    const lineInSight = () => {
+      if (!notes || paper.offsetParent === null) return null;
+      const top = coveredAtTop();
+      const bottom = innerHeight - coveredAtBottom();
+      const seen = lines.filter(({ line }) => {
+        if (line.hidden || line.offsetParent === null) return false;
+        const rect = line.getBoundingClientRect();
+        return rect.bottom > top + 40 && rect.top < bottom;
+      });
+      const bar = importantBar();
+      return seen.find(({ bars }) => bars.includes(bar))
+        || seen.find(({ line }) => line.getBoundingClientRect().top >= top - 20)
+        || seen[0] || null;
+    };
+
+    /* The bar the person looks at or hears, or null at the start and the finish */
+    const barInSight = seen => {
+      if (!notes) return null;
+      const important = importantBar();
+      if (Core.playing || seen && seen.bars.includes(important)) return important;
+      if (typeof current == 'number') {
+        const [first] = notes.form[current];
+        // A line can begin with bars of the part before.
+        return seen ? Math.max(first, seen.bars[0]) : first;
+      }
+      if (current != 'all') return null;
+      // The top of a page without a map is its start, although some music can already be seen there.
+      return seen && scrollY > 200 ? seen.bars[0] : important;
+    };
+
+    const place = () => {
+      const seen = lineInSight();
+      return {
+        part: current,
+        bar: barInSight(seen),
+        line: seen && seen.line.dataset.l,
+        top: seen && seen.line.getBoundingClientRect().top,
+        covered: coveredAtTop(),
+        scroll: scrollY,
+      };
+    };
+
+    const restore = was => {
+      const same = lines.find(({ line }) => line.dataset.l == was.line);
+      if (!same || same.line.hidden || same.line.offsetParent === null) {
+        if (current == was.part || typeof current != 'number') scrollTo(0, was.scroll);
+        else show(current, true);
+        return;
+      }
+      // More may stick to the top now than before: do not leave the line under it.
+      const isCoveredMore = coveredAtTop() > was.covered;
+      const top = isCoveredMore ? Math.max(was.top, coveredAtTop()) : was.top;
+      scrollBy(0, same.line.getBoundingClientRect().top - top);
+    };
+
+    const partFor = was => {
+      if (!order.length) return 'all';
+      if (!was) return order[0];
+      if (was.bar != null) return partWith(was.bar);
+      return order.includes(was.part) ? was.part : order[0];
+    };
+
+    /* ---- drawing ---- */
+
+    const drawWithoutBars = (song, piece) => {
+      notes = null;
+      lines = [];
+      current = 'all';
+      paper.classList.remove('inmusic');
+      paper.innerHTML = pageWithoutBars(song, piece);
+      Core.mount($('.score', paper), document.scrollingElement, [56, coveredAtBottom]);
+    };
+
+    const draw = was => {
+      const { piece } = Core;
+      const song = freshSong();
+      notes = Core.notes();
+      if (!notes || !piece.geo) {
+        drawWithoutBars(song, piece);
+        return;
+      }
+      const start = startPage(song, notes);
+      const finish = UI.end(song, notes);
+      order = partsOf(notes, start, finish);
+      paper.innerHTML = pageWithBars({ song, piece, notes, order, start, finish, extra: extra() });
+      const score = $('.score', paper);
+      Core.mount(score, document.scrollingElement, [coveredAtTop, coveredAtBottom], true);
+      fill(score, notes);
+      lines = linesWithBars(score);
+      paper.querySelectorAll('.mn').forEach(note => {
+        note.dataset.a = firstBarOf(note.dataset.i, notes);
+      });
+      show(partFor(was));
+    };
+
+    /* ---- choosing a part ---- */
+
+    const choose = to => {
       Core.stop();
       choosing = true;
       if (typeof to == 'number') {
@@ -205,6 +355,17 @@
       }
       choosing = false;
       show(to, true);
+    };
+
+    const goTo = bar => {
+      if (notes && order.length) choose(partWith(bar));
+    };
+
+    root.addEventListener('click', event => {
+      const button = event.target.closest('[data-go]');
+      if (!button) return;
+      const { go } = button.dataset;
+      choose(isNaN(go) ? go : +go);
     });
 
     // Other buttons can choose bars too: go to the part where they stand.
@@ -219,31 +380,7 @@
       if (notes && Core.playing) showPartOf(time);
     });
 
-    return song => {
-      const { piece } = Core;
-      notes = Core.notes();
-      current = 'start';
-      if (!notes || !piece.geo) {
-        notes = null;
-        paper.classList.remove('inmusic');
-        paper.innerHTML = pageWithoutMap(song, piece);
-        Core.mount($('.score', paper), document.scrollingElement, [56, dockHeight]);
-        return;
-      }
-      paper.innerHTML = pageWithMap(song, piece, notes, extra);
-      const score = $('.score', paper);
-      const coveredAtTop = () => {
-        const sheets = $('.sheets', paper);
-        return UI.bar() + 14 + $('.map', paper).offsetHeight + (sheets ? sheets.offsetHeight : 0);
-      };
-      Core.mount(score, document.scrollingElement, [coveredAtTop, dockHeight], true);
-      fill(score, notes);
-      lines = linesWithBars(score);
-      paper.querySelectorAll('.mn').forEach(note => {
-        note.dataset.a = firstBarOf(note.dataset.i, notes);
-      });
-      show('start');
-    };
+    return { draw, place, restore, goTo };
   }
 
   /* ---- taps ---- */
@@ -362,8 +499,10 @@
     return () => {
       shownSpot = null;
       show();
+      // a drill goes on while the page is drawn again
+      if (Core.opt.drill) drawDrillButtons(root, Core.opt.drill);
     };
   }
 
-  Object.assign(UI, { sections, map, next, parted, wire });
+  Object.assign(UI, { map, parted, wire });
 })();
