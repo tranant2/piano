@@ -10,12 +10,14 @@
 window.RUBSRC={m:['Senn and others, study of Argerich','https://www.dissonanz.ch/upload/pdf/120_31_hsm_os_Argerich.pdf'],c:['Study of phrase endings','https://www.frontiersin.org/article/10.3389/fpsyg.2016.01490'],t:{waltzam:['Henle teaching notes','https://www.henle.de/media/2a/f6/a2/1686734195/hn_1822_a_chopin_s_6-7_sj.pdf'],waltzb:['Moon, teaching study of the waltzes','https://getd.libs.uga.edu/pdfs/moon_youngmi_201505_dma.pdf'],elise:["Lesson in Pianist magazine","https://pianistmagazine.com/blogs/learn-how-to-play-beethovens-fur-elise"],noct:['Ooi, PTNA encyclopedia','https://enc.piano.or.jp/en/musics/21883']}};
 window.STORY={
 waltzam:{
- rub:{how:"A little, and mostly at the ends of sections. The left hand keeps time while the melody may stretch.",marks:[
+ rub:{how:"The left hand keeps a steady waltz, so the few bends are easy to hear. Both hands stretch together in four places: the climb to bar 22, the wait in bar 32, the high F sharps of the A major part (bars 33 and 37), and the ending. After each stretch, move on again.",marks:[
   [16,16,16,"r",0.3,"c","End of the tune. Let the last bar breathe, then start the second tune in tempo."],
   [21,24,22.1,"b",0.45,"t","Bar 22 is the small climax. Take time as you reach it, then let bars 23 and 24 flow on."],
   [32,32,32,"r",0.4,"c","The door into A major. Wait a moment before you open it."],
-  [40,40,40,"r",0.4,"c","Ease off, so the main tune can return."],
-  [54,56,56,"r",1.1,"t","Slow down through the ending and enjoy the trill a little longer."]],start:0},
+  [33,36,33.5,"b",0.3,"j","A major opens. Lean into the high F sharp in bar 33, as if you reach for it. Then let bars 34 to 36 flow on, so the waltz does not stop."],
+  [37,39,37.5,"b",0.42,"j","The same climb again. Wait a little longer on the F sharp in bar 37, and more softly, like a memory. Move on through bars 38 and 39."],
+  [40,40,40,"r",0.4,"c","A major closes. Slow down a little into the A, breathe in the rest, then begin the main tune in time."],
+  [54,56,56,"r",1.1,"t","Slow down through the ending and enjoy the trill a little longer."]],start:1},
  hist:"Chopin did not publish this waltz. It was printed only after his death, and nobody knows for sure when he wrote it.",
  wish:"The page says Allegretto: moving, but not rushed. Chopin's pupils said he wanted the left hand to keep time while the right hand sang freely.",
  style:"A waltz on a small scale: one deep bass note, two light chords, and a tune with small notes on top.",
