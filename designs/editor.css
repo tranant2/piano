@@ -1,0 +1,153 @@
+/* Editor: the toolbar, what it adds to the score, and its dialogs. Only the colour names of docs/CONTRACT.md. */
+
+/* ---- toolbar ---- */
+#ed-bar {
+  background: var(--panel);
+  color: var(--text);
+  border-top: 2px solid var(--line);
+  padding: 8px max(14px, 2.4vw);
+  font-size: 16px;
+  line-height: 1.35;
+  outline-offset: -4px;
+}
+#ed-bar.alone { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+#ed-bar p { margin: 0; }
+#ed-bar button, .ed-dialog button, .ed-file {
+  border: 1.5px solid var(--text);
+  border-radius: 4px;
+  padding: 0 14px;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--text);
+}
+#ed-bar .main, .ed-dialog .main { background: var(--strong); border-color: var(--strong); color: var(--on-strong); font-weight: 700; }
+.ed-top { display: flex; align-items: center; gap: 6px 18px; margin-bottom: 8px; }
+.ed-hint { flex: 1; font: 23px/1.15 "Patrick Hand", cursive; }
+.ed-last, .ed-state { display: flex; align-items: center; gap: 10px; }
+.ed-last p, .ed-state p { color: var(--muted); font-size: 15px; }
+.ed-state.failed p { color: var(--red); font-weight: 700; }
+.ed-tools, .ed-page { display: flex; flex-wrap: wrap; gap: 6px; }
+.ed-page { margin-left: auto; }
+#ed-bar .spot { border-color: var(--red); background: var(--tint-spot); }
+#ed-bar .sing { border-color: var(--sing); background: var(--tint-sing); }
+#ed-bar .tech { border-color: var(--tec); background: var(--tint-tech); }
+#ed-bar .ed-more { display: none; }
+#ed-bar [data-ed=hands][aria-pressed=true] { background: var(--strong); color: var(--on-strong); }
+/* While notes change hands, the other buttons would only be in the way. */
+#ed-bar.hands .ed-tools > button, #ed-bar.hands .ed-page > button:not([data-ed=hands]) { display: none; }
+#ed-bar.hands .ed-page { display: flex; margin-left: 0; }
+#ed-bar.hands .ed-page { align-items: center; gap: 6px 18px; }
+.ed-legend { display: none; }
+#ed-bar.hands .ed-legend { display: block; }
+.ed-legend b::before { content: "● "; }
+.ed-legend b { margin-right: 12px; }
+.ed-legend .ed-right { color: var(--sing); }
+.ed-legend .ed-left { color: var(--red); }
+.editing .desk { padding-bottom: 260px; }
+
+/* ---- on the score ---- */
+.editing .score .line { cursor: pointer; }
+.ed-chosen {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--accent);
+  opacity: .34;
+  border-radius: 4px;
+  outline: 2px solid var(--text);
+  pointer-events: none;
+}
+/* The chord names stand above the music, and the choice starts below them. */
+.line > .ed-chosen { top: 40px; height: calc(100% - 40px); }
+.no-chord .line > .ed-chosen { top: 0; height: 100%; }
+.score .n.ed-right, .score .n.ed-right * { fill: var(--sing); color: var(--sing); }
+.score .n.ed-left, .score .n.ed-left * { fill: var(--red); color: var(--red); }
+.score .n:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.editing .mn { scroll-margin: 150px 0 260px; }
+.under .mn .ed-note { display: flex; gap: 8px; padding: 4px 0 0 42px; }
+.under .te .ed-note { padding-left: 0; }
+.under .mn .ed-note button {
+  display: inline-block;
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--text);
+  font: 15px "Libre Baskerville", serif;
+}
+.ai-line { margin: 12px 0; padding: 8px 14px; background: var(--panel); color: var(--text); font-size: 15px; }
+
+/* ---- dialogs ---- */
+.ed-dialog { width: min(620px, calc(100vw - 24px)); background: var(--paper); color: var(--text); border: 2px solid var(--text); border-radius: 6px; font-size: 16px; line-height: 1.5; }
+.ed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex: none; padding: 10px 10px 6px clamp(16px, 4vw, 28px); }
+.ed-head h2 { font: 400 30px/1.15 "Patrick Hand", cursive; }
+.ed-dialog .ed-head button { border: 0; width: 44px; padding: 0; font-size: 26px; line-height: 1; }
+.ed-body { overflow: auto; padding: 4px clamp(16px, 4vw, 28px) 24px; }
+.ed-body p { margin: 0 0 12px; }
+.ed-body ol { list-style: decimal; padding-left: 24px; margin-bottom: 14px; }
+.ed-body h3 { font: 400 25px/1.2 "Patrick Hand", cursive; margin: 16px 0 6px; }
+.ed-body h4 { font-size: 16px; margin: 10px 0 2px; }
+.ed-body summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.ed-body small { display: block; font-size: 14px; color: var(--muted); }
+.ed-field { margin-bottom: 16px; }
+.ed-field label { display: block; font-weight: 700; margin-bottom: 4px; }
+.ed-body input:not([type=file]), .ed-body textarea, .ed-body select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--text);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--text);
+  font: 16px/1.45 "Libre Baskerville", Georgia, serif;
+}
+.ed-body textarea { resize: vertical; }
+.ed-body textarea[hidden] { display: none; }
+.ed-body [aria-invalid] { border-color: var(--red); border-width: 2.5px; }
+.ed-body .ed-error { color: var(--red); font-weight: 700; margin: 4px 0 8px; }
+.ed-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.ed-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-body fieldset { border: 0; border-top: 1px solid var(--line); margin: 20px 0 0; padding: 14px 0 6px; }
+.ed-body legend { float: left; width: 100%; padding: 0; font: 400 25px/1.2 "Patrick Hand", cursive; }
+.ed-body legend + small { clear: both; margin-bottom: 10px; }
+.ed-body fieldset li { padding: 10px 12px; margin-bottom: 10px; background: var(--panel); border-radius: 4px; }
+.ed-body fieldset li label { display: block; margin-bottom: 8px; }
+.ed-body fieldset li span { font-size: 15px; }
+.ed-body form > .ed-row { margin-top: 20px; }
+
+/* make a page, and paste a page */
+.ed-drop { border: 2px dashed var(--line); border-radius: 6px; padding: 22px 16px; margin-bottom: 14px; text-align: center; }
+.ed-drop.over { border-color: var(--text); background: var(--panel); }
+.ed-drop.busy { opacity: .5; pointer-events: none; }
+.ed-drop p { margin: 8px 0 4px; }
+.ed-file { display: inline-flex; align-items: center; position: relative; background: var(--strong); color: var(--on-strong); font-weight: 700; cursor: pointer; }
+.ed-file:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.ed-warnings { background: var(--panel); padding: 12px 16px; margin-bottom: 16px; border-radius: 4px; }
+.ed-warnings ul, .ed-preview ul, .ed-wrong { list-style: disc; padding-left: 22px; }
+.ed-wrong q { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.ed-preview { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 4px; padding: 4px 14px 12px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.ed-result:focus { outline: none; }
+
+@media (max-width: 899px) {
+  .editing .desk { padding-bottom: 420px; }
+  .editing .mn { scroll-margin-bottom: 330px; }
+}
+@media (max-width: 640px) {
+  #ed-bar { padding: 8px 12px; }
+  .ed-top { flex-wrap: wrap; }
+  .ed-hint { order: 1; flex: 1 1 0; min-width: calc(100% - 100px); font-size: 20px; }
+  .ed-top > .main { order: 2; }
+  .ed-last { order: 3; }
+  .ed-state { order: 4; margin-left: auto; }
+  .ed-state.failed { margin-left: 0; }
+  .ed-top button { flex: none; }
+  #ed-bar button { padding: 0 10px; font-size: 15px; }
+  #ed-bar .ed-more { display: block; }
+  .ed-page { display: none; margin-left: 0; }
+  .open .ed-page { display: flex; }
+  /* the number of the bar would stand on top of the toolbar */
+  .editing .player .at { display: none; }
+}
