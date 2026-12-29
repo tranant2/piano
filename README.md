@@ -4,7 +4,8 @@ A piano practice app that shows a score marked by a teacher and plays any bars y
 
 <img src="docs/screenshot.png" alt="The app in a browser: a piano score with a teacher's notes beside it, and a play bar with speed, hands and bar numbers.">
 
-It runs in your browser. It needs no account and no internet once you have downloaded it.
+**[Open the app](https://tranant2.github.io/piano/)** in your browser. It needs no account and no download.
+To use it without the internet, [download it](#start-it).
 The name comes from its goal: to play Merry-Go-Round of Life from Howl's Moving Castle one day.
 
 ## What it does
@@ -18,6 +19,12 @@ The name comes from its goal: to play Merry-Go-Round of Life from Howl's Moving 
 
 ## Start it
 
+The easiest way, also on a tablet or phone, is the website: **https://tranant2.github.io/piano/**. It needs the internet to load.
+
+Download the app instead if you want to use it without the internet, or with private scores in the folders `music/` and `scores/`.
+
+### On your own computer
+
 First download the app: on its GitHub page choose **Code**, then **Download ZIP**, and unpack the file. On Windows, right-click it and choose **Extract All**.
 
 The start files need Python 3.7 or newer, which is free: [download Python](https://www.python.org/downloads/). Many Linux systems already have it.
@@ -27,15 +34,15 @@ The start files need Python 3.7 or newer, which is free: [download Python](https
 | macOS | Double-click `Open Piano Road Map.command`. If macOS blocks it, open the Terminal app, type `sh` and a space, drag `start.sh` into the window and press Return |
 | Windows | Double-click `start.bat`. Windows may warn you about a downloaded file. You can read the file in Notepad before you allow it |
 | Linux | Open a terminal in the folder and run `./start.sh` |
-| iPad or iPhone | Start the app on a computer with Wi-Fi sharing, see below. Then type the address it prints into Safari |
+| iPad or iPhone | Open the website. Or start the app on a computer with Wi-Fi sharing, see below. Then type the address it prints into Safari |
 | Android | The same, in Chrome or another browser |
 | Any computer, without Python | Open `index.html` in a browser |
 
 Keep the window that opens with the app open while you play. Without the start files, the app is at http://localhost:8765.
 
-### On a tablet or phone
+### On a tablet or phone, without the website
 
-The tablet or phone uses the app from your computer, so the computer must stay on.
+The tablet or phone then uses the app from your computer, so the computer must stay on.
 
 1. Connect both to the same Wi-Fi.
 2. Start the app with Wi-Fi sharing:
@@ -92,7 +99,7 @@ Your songs, pages and ticks are saved **in this browser on this device only**. N
 - Clearing the browser's data deletes your work. A private window forgets it when you close it.
 - Safari can delete the data of a website after [seven days of use without a visit to it](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/).
 - If the same song is open in two tabs, only the tab that saves first can change it. The other says so and asks you to reload.
-- Each address is a separate place. Work you did in `index.html` opened directly does not appear at http://localhost:8765, and the other way round. The Wi-Fi address is a third place, and it can change. If your work seems to be gone, try the address you used before.
+- Each address is a separate place. Work you did in `index.html` opened directly does not appear at http://localhost:8765, and the other way round. The website is another place, and so is the Wi-Fi address, which can change. To move a song and its page, use "Save a copy" at the old address and import the file at the new one. If your work seems to be gone, try the address you used before.
 
 ## What is where
 
